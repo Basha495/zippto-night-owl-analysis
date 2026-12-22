@@ -11,3 +11,6 @@ __pycache__/
 *.py[cod]
 .venv/
 .streamlit/secrets.toml
+
+# Local private daily walkthrough study PDFs (kept out of public repo)
+daily_briefs/
