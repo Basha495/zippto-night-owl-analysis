@@ -1,8 +1,13 @@
+# Raw large dataset archives and local extracts (kept out of Git history)
 data/orders.csv
 data/customers.csv
 data/experiment_assignment.csv
 data/riders.csv
 data/zippto_night_owl_v1.1.zip
 cleaned_orders.csv
+
+# Python / Streamlit local artifacts
 __pycache__/
+*.py[cod]
+.venv/
 .streamlit/secrets.toml

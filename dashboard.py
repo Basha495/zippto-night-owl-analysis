@@ -1,7 +1,10 @@
-"""Run with: streamlit run dashboard.py"""
+"""Interactive Streamlit dashboard for Zippto Night Owl (run: streamlit run dashboard.py).
+
+Note: Full standalone aggregate-backed version with drill-down and 'Ask the Data' chat
+is scheduled for Day 4 (25 Dec 2026 IST).
+"""
 import json
 from pathlib import Path
-import json
 import pandas as pd
 import streamlit as st
 
