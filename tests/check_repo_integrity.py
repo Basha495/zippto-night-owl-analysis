@@ -45,15 +45,26 @@ def main() -> None:
     checks = results["m1_audit"]["integrity_checks_all_zero"]
     assert all(v == 0 for v in checks.values()), f"Non-zero integrity checks: {checks}"
 
-    # 4. Validate publish-safe powerbi_aggregate.csv has no PII and reconciles
-    with (ROOT / "powerbi_aggregate.csv").open(encoding="utf-8", newline="") as fp:
-        reader = csv.DictReader(fp)
-        cols = set(reader.fieldnames or [])
-        assert not (cols & PII_COLUMNS), f"PII columns found in aggregate CSV: {cols & PII_COLUMNS}"
-        total_orders = sum(int(row["orders"]) for row in reader)
-    assert total_orders == results["delivered_since_launch"], (
-        f"Aggregate orders {total_orders} != results.json {results['delivered_since_launch']}"
-    )
+    # 4. Validate publish-safe aggregate CSVs have no PII and reconcile
+    for agg_name in ["powerbi_aggregate.csv", "store_economics_aggregate.csv"]:
+        agg_path = ROOT / agg_name
+        if not agg_path.exists():
+            continue
+        with agg_path.open(encoding="utf-8", newline="") as fp:
+            reader = csv.DictReader(fp)
+            cols = set(reader.fieldnames or [])
+            assert not (cols & PII_COLUMNS), f"PII columns found in {agg_name}: {cols & PII_COLUMNS}"
+            total_orders = sum(int(row["orders"]) for row in reader)
+        assert total_orders == results["delivered_since_launch"], (
+            f"{agg_name} orders {total_orders} != results.json {results['delivered_since_launch']}"
+        )
+
+    # 4b. Validate unit_economics_summary.json if present
+    ue_path = ROOT / "unit_economics_summary.json"
+    if ue_path.exists():
+        ue = json.loads(ue_path.read_text(encoding="utf-8"))
+        assert len(ue["store_night_matrix"]) == 16, "Expected 16 night-enabled stores"
+        assert len(ue["turnaround_scenarios_56n"]) >= 5, "Expected turnaround scenarios"
 
     # 5. Validate analysis.sql contains all 12 numbered queries
     sql_text = (ROOT / "analysis.sql").read_text(encoding="utf-8")

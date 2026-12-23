@@ -1,17 +1,21 @@
-# CFO memo | Zippto Night Owl
+# CFO Memo | Zippto Night Owl
 
-## Decision: stop the blanket free-delivery offer; keep the service only with a path to positive store economics
+## Decision: End blanket free delivery and consolidate Gurugram & Hyderabad to 2 night stores each
 
-Night demand is real and service quality is strong, but it is currently value-destructive at the order level. Continue a time-boxed operational turnaround and require city/store-level contribution gates before expanding or subsidizing.
+Do **not** shut down Night Owl outright. Ending the ₹25 delivery-fee waiver and consolidating the two low-density cities (4 → 2 night-enabled stores each) turns an **8-week loss of −₹631.5k** into an estimated **+₹95k profit** (and **+₹359k** with ₹10/order rider batching) while preserving night service and repeat habits across all four cities.
 
 ### Three pieces of evidence
 
-1. **Night contribution is -₹21.52 per delivered order**, compared with +₹97.17 by day. Night revenue averages ₹113.71; rider cost is ₹58, packaging ₹7, and allocated enabled-store cost ₹70.23. Every city is negative, from Bengaluru at -₹1.77 to Hyderabad at -₹52.14.
-2. **Free delivery increases frequency but worsens order economics.** Assigned users place 0.747 night orders each vs 0.650 in control (+14.85%, approximate 95% CI +0.067 to +0.126). Night contribution is -₹32.92 per free-delivery order vs -₹8.31 in control. Conversion and AOV differences are not statistically clear; the order-frequency gain fades by week 8.
-3. **The habit does not spill into daytime in this descriptive cut.** Night users averaged 3.44 day orders vs 3.97 among customers with only day orders, and 86.3% of night users placed any day order. This is selection-biased, not a causal test, but it does not support a broad cross-day habit claim.
+1. **Two cities already make money without the free-delivery subsidy.** Blended night contribution is **−₹21.52/order** (vs **+₹97.17** by day), driven by ₹70.23/order allocated fixed store cost (₹2,300 × 896 store-nights = ₹2.06M), ₹58 rider cost, and ₹7 packaging. But in the **Control (`₹25` fee)** arm, **Bengaluru earns +₹10.66/order (+₹50.4k)** and **Mumbai earns +₹4.52/order (+₹18.4k)**. **84%** of the total loss (−₹529k of −₹631.5k) comes from **Gurugram (−₹37.29/ord control)** and **Hyderabad (−₹38.57/ord control)** running ~23 orders/store-night vs a **37.0 orders/store-night** break-even bar.
+2. **Free delivery lifts frequency temporarily but destroys unit economics.** Assigned users placed **0.747** night orders vs **0.650** in control (+14.85%, 95% CI +0.067 to +0.126), with no clear lift in buyer conversion (21.53% vs 21.18%) or AOV. The waiver raises break-even from **37.0 → 61.9 orders/store-night** (+67%), slashes order margin by **~₹25/order**, and fades to zero lift by week 8 (**0.084 vs 0.084**). Stacking `NIGHT15` promos on free delivery plunges orders to **−₹45.23/order**.
+3. **Headline SLA hides slower night deliveries, and daytime spillover is unproven.** Night on-time % (**80.31%**) beats Day (**66.58%**) *solely* because 100% of night orders get a **15-minute SLA promise vs 10 minutes by day** — actual night delivery averages **12.51 min** (+3.39 min slower; only **28.35%** arrive within 10 min). In a descriptive cut, night users averaged **3.44** day orders vs **3.97** for day-only users (selection-biased; Day 3 tests pre/post DiD).
 
-### Risks and next action
+### Action plan & risks
 
-Only eight post-launch weeks are observed. The 4-week baseline forecast trends from about 3,436 night orders in week 9 to 3,281 in week 12, but prediction intervals are wide and this is not a causal forecast. Reconcile store-night cost allocation and free-delivery subsidy at store-week level. Run a controlled operational pilot in Bengaluru/Mumbai first, test rider batching and store staffing, and keep subsidy treatment randomized. Expand only if contribution improves without eroding on-time performance.
+| Step | Owner | Expected 8-Week Impact |
+|---|---|---|
+| 1. End blanket free delivery; cap `NIGHT15` promo stacking | Growth / Pricing | Removes ₹25/order fee bleed (`−₹631.5k → −₹237.7k` flat vol) |
+| 2. Consolidate Gurugram & Hyderabad from 4 → 2 night stores | Ops | Lifts density ~23 → ~46 orders/store-night (**+₹95.2k** at −10% vol) |
+| 3. Pilot night rider batching (`₹58 → ₹48/order`) | Logistics | Adds **+₹264k** (**+₹359.3k total**) if 15-min SLA holds |
 
-**Metric definitions:** contribution = 22% × (GMV − discount) + delivery fee − rider cost − packaging − allocated night store cost. Each night-enabled store is charged ₹2,300 for each of 56 launch nights, including nights with zero orders; each store’s total fixed cost is allocated across its launch-period night orders.
+**Key risks:** Only 8 post-launch weeks are observed; the OLS baseline trends from ~3,436 orders (week 9) to ~3,281 (week 12; wide 95% PI 2,942–3,620). Consolidating stores in Gurugram/Hyderabad extends rider radius — gate rollout on holding `p90` delivery time ≤ 17 min and refund rate ≤ 3%. **Metric note:** `contribution = 0.22 × (GMV − discount) + delivery fee − rider − packaging (₹7) − allocated store cost (₹2,300 × 56 nights per enabled store; verified 0 zero-order store-nights)`.

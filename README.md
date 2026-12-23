@@ -4,11 +4,11 @@
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Dataset v1.1](https://img.shields.io/badge/dataset-v1.1%20(340k%20rows)-orange)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
-![Progress](https://img.shields.io/badge/build-Day%201%20of%205-informational)
+![Progress](https://img.shields.io/badge/build-Day%202%20of%205-informational)
 
 **End-to-end decision analysis for Zippto's midnight-to-4 AM delivery launch** (India AI Open, Round 2 — Data Analyst). Across **340,249 raw order rows** (16 weeks, 3 Aug–22 Nov 2026 IST), this repository settles the CFO vs Growth debate with reproducible Python & SQL verification:
 
-> **Verdict:** **Pause blanket free delivery at night and fix store-level economics before scaling.** Night demand and on-time service are strong, but every city is currently contribution-negative overall (**−₹21.52/order** vs **+₹97.17** by day), and the free-delivery subsidy erodes order margin by **₹24.75/order** while its +14.85% order-frequency lift fades by week 8.
+> **Verdict:** **End blanket free delivery and consolidate Gurugram & Hyderabad from 4 → 2 night-enabled dark stores each.** Night demand is real and **Bengaluru (+₹10.66/ord) and Mumbai (+₹4.52/ord) are already profitable in control (`₹25` fee)**. Pairing the fee restoration with consolidation swings Night Owl from **−₹631.5k** to **~+₹95k** per 8 weeks even at −10% volume (up to **+₹359k** with ₹10 rider batching).
 
 ---
 
@@ -51,6 +51,7 @@ flowchart LR
 | [`REPORT.md`](REPORT.md) | Main analysis report covering executive decision, 3 evidence points, risks, M1 cleaning summary, all 12 SQL-verified answers, experiment readout, bonus preview, and AI judgment log. |
 | [`CFO_MEMO.md`](CFO_MEMO.md) | Standalone 1-page executive memo summarizing the decision, 3 core evidence points, risks, and metric definitions. |
 | [`DATA_QUALITY.md`](DATA_QUALITY.md) | Complete M1 audit: raw→cleaned row waterfall, duplicate breakdown (1,133 exact / 3,702 IDs), UTC→IST misclassification matrix (**12,258** flips prevented), refund linking, nulls, and referential integrity checks. |
+| [`UNIT_ECONOMICS.md`](UNIT_ECONOMICS.md) | Complete M2 deep dive: 4 hour-band margin waterfall, city × experiment-arm margins, 16-store matrix, break-even orders/store-night (`37.0` control vs `61.9` free), `promised_minutes` SLA audit, promo stacking, and turnaround scenarios. |
 | [`data/questions.md`](data/questions.md) | Official 12 business questions and definitions supplied with dataset `v1.1`. |
 | [`data/README.md`](data/README.md) | Dataset overview supplied with Zippto Night Owl `v1.1`. |
 
@@ -59,6 +60,7 @@ flowchart LR
 |---|---|
 | [`download_data.py`](download_data.py) | Downloads and extracts the official Zippto Night Owl `v1.1` archive into `data/` (skips if already present). |
 | [`analyze.py`](analyze.py) | Main reproducible pipeline: vectorized UTC→IST timestamp parsing, city canonicalization, deduplication, refund linking, store-night costing, experiment ITT metrics, 4-week OLS forecast, invariant assertions, and aggregate exports. |
+| [`unit_economics.py`](unit_economics.py) | M2 unit economics module generating hour-band waterfalls, control vs free-delivery city margins, 16-store break-even matrix, SLA `promised_minutes` audit, promo stacking, and turnaround scenario P&Ls. |
 | [`analysis.sql`](analysis.sql) | Clean, runnable SQLite/DuckDB-compatible queries for all 12 business questions (`-- Q1:` to `-- Q12:`). |
 | [`verify_sql.py`](verify_sql.py) | Loads data into an in-memory SQLite database, executes all 12 queries in `analysis.sql`, and asserts exact reconciliation against `results.json`. |
 | [`tests/check_repo_integrity.py`](tests/check_repo_integrity.py) | Lightweight CI check (runs without raw CSVs): Python syntax check, git leak check for large raw files, `results.json` invariant checks, PII-free `powerbi_aggregate.csv` validation, and SQL query presence check. |
@@ -72,6 +74,8 @@ flowchart LR
 | [`data/stores.csv`](data/stores.csv) | Store dimension table (28 stores across 4 cities; 16 night-enabled, 4 per city). |
 | [`results.json`](results.json) | Full machine-readable summary output including `m1_audit`, 12-question metrics, margin components, experiment CIs, weekly series, forecast, and cohort breakdown. |
 | [`powerbi_aggregate.csv`](powerbi_aggregate.csv) | Publish-safe aggregated table (`city × week × hour × band × experiment_group`) with **zero customer/order/rider IDs**, reconciling exactly to `173,726` post-launch delivered orders. |
+| [`unit_economics_summary.json`](unit_economics_summary.json) | Structured M2 outputs (hour bands, hourly series, city × arm, store matrix, break-even, SLA audit, promo stacking, scenarios). |
+| [`store_economics_aggregate.csv`](store_economics_aggregate.csv) | Publish-safe store-level aggregate (`city × store × week × band × experiment_group`, 704 rows, **zero PII/IDs**) for Day 4 Streamlit drill-down. |
 
 ### Repo Configuration
 | File | Description |
@@ -112,7 +116,7 @@ streamlit run dashboard.py
 | Day | Date | Focus | Status |
 |---|---|---|---|
 | **Day 1** | 22 Dec | Vectorized UTC→IST pipeline, full M1 audit & assertions, SQLite verification of Q1–Q12, report consistency fixes (`173,726`), GitHub repo polish & CI checks | ✅ Done |
-| **Day 2** | 23 Dec | M2 full hour-band unit economics, store-night break-even analysis, control vs free-delivery margins by city, `promised_minutes` SLA check, expanded M7 AI judgment log | ⏳ Scheduled |
+| **Day 2** | 23 Dec | M2 full hour-band unit economics, store-night break-even analysis, control vs free-delivery margins by city, `promised_minutes` SLA audit, turnaround scenarios, expanded M7 AI judgment log | ✅ Done |
 | **Day 3** | 24 Dec | M4 SRM & pre-period balance tests, exact p-values, weekly novelty-decay test, plus Bonus DiD daytime spillover & enhanced 4-week forecast | ⏳ Scheduled |
 | **Day 4** | 25 Dec | Standalone deployable Streamlit dashboard (from committed aggregates), city→store→hour drill-down, and Bonus "Ask the Data" chat tab | ⏳ Scheduled |
 | **Day 5** | 26 Dec | Final polished `REPORT.pdf` & 1-page `CFO_MEMO.pdf`, `WALKTHROUGH_NOTES.md`, live-link integration, and final pre-deadline verification | ⏳ Scheduled |
@@ -123,7 +127,7 @@ streamlit run dashboard.py
 - [x] Public GitHub repo created after Round 2 unlock (22 Dec 2026)
 - [x] Reproducible cleaning, M1 audit, and SQL-verified 12-question table
 - [x] Automated CI integrity & PII-hygiene checks
-- [ ] M2 hour-band & break-even deep dive (Day 2)
+- [x] M2 hour-band & break-even deep dive (Day 2)
 - [ ] M4 statistical balance, p-values & novelty-fade readout (Day 3)
 - [ ] Live Streamlit Community Cloud dashboard URL (Day 4, kept live until 31 Jan 2027)
 - [ ] Public 1-page CFO memo PDF & final report PDF (Day 5, before 26 Dec 11:59 PM IST)
