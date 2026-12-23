@@ -69,6 +69,56 @@
       "net_goods_rev": 124.02268756823146
     }
   ],
+  "hour_band_city_matrix": [
+    {
+      "slot": "00:00-02:00",
+      "Bengaluru": -1.9612078260123507,
+      "Mumbai": -9.258582963831458,
+      "Gurugram": -51.11472196406866,
+      "Hyderabad": -52.3113209270977,
+      "All": -21.48265012634957
+    },
+    {
+      "slot": "02:00-04:00",
+      "Bengaluru": -1.276005838788973,
+      "Mumbai": -9.805052746571427,
+      "Gurugram": -49.541564934202015,
+      "Hyderabad": -51.7249429573722,
+      "All": -21.621535553705556
+    },
+    {
+      "slot": "04:00-12:00",
+      "Bengaluru": 97.701331722996,
+      "Mumbai": 97.61833911368015,
+      "Gurugram": 98.1247445778681,
+      "Hyderabad": 96.94260039833424,
+      "All": 97.61379345883124
+    },
+    {
+      "slot": "12:00-17:00",
+      "Bengaluru": 99.50118331057503,
+      "Mumbai": 98.38983681904604,
+      "Gurugram": 99.33359713523382,
+      "Hyderabad": 98.10711582089553,
+      "All": 98.88131252440725
+    },
+    {
+      "slot": "17:00-22:00",
+      "Bengaluru": 96.97286673901247,
+      "Mumbai": 97.74118647590035,
+      "Gurugram": 98.03502144,
+      "Hyderabad": 97.99482655966371,
+      "All": 97.57717324049743
+    },
+    {
+      "slot": "22:00-24:00",
+      "Bengaluru": 88.85218164212225,
+      "Mumbai": 90.40520631067962,
+      "Gurugram": 90.26282412868633,
+      "Hyderabad": 91.36917676056338,
+      "All": 90.02268756823145
+    }
+  ],
   "hourly_economics": [
     {
       "hour": 0,
@@ -1073,9 +1123,12 @@
   ],
   "refund_sensitivity": {
     "night_refund_gmv_per_order": 12.916139454043554,
+    "day_refund_gmv_per_order": 10.415234134212477,
     "margin_formula_note": "cost_sheet.json defines net revenue on delivered GMV before refunds.",
     "est_22pct_goods_refund_drag_per_order": 2.841550679889582,
+    "est_22pct_goods_refund_drag_day_per_order": 2.2913515095267454,
     "est_100pct_full_refund_drag_per_order": 12.916139454043554,
-    "night_margin_if_22pct_drag_deducted": -24.363325195106157
+    "night_margin_if_22pct_drag_deducted": -24.363325195106157,
+    "day_margin_if_22pct_drag_deducted": 94.88292634312904
   }
 }

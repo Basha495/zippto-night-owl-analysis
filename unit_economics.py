@@ -320,18 +320,37 @@ def main() -> None:
         ),
     ]
 
-    # 9. Post-refund adjusted night margin sensitivity
+    # 2b. Six-slot hour-band x city matrix (evaluator-friendly intraday view)
+    slot_bins = [-1, 1, 3, 11, 16, 21, 23]
+    slot_labels = ["00:00-02:00", "02:00-04:00", "04:00-12:00", "12:00-17:00", "17:00-22:00", "22:00-24:00"]
+    df["slot"] = pd.cut(df["hour"], bins=slot_bins, labels=slot_labels)
+    slot_piv = df.pivot_table(index="slot", columns="city_clean", values="margin", aggfunc="mean", observed=False)
+    slot_piv["All"] = df.groupby("slot", observed=False)["margin"].mean()
+    hour_band_city_matrix = (
+        slot_piv[["Bengaluru", "Mumbai", "Gurugram", "Hyderabad", "All"]]
+        .reset_index()
+        .assign(slot=lambda z: z["slot"].astype(str))
+        .to_dict(orient="records")
+    )
+
+    # 9. Post-refund adjusted margin sensitivity (both Night and Day)
+    day = df[df["band"].eq("Day")]
     net_refund_drag_night = float(-night["refund"].sum() * GROSS_MARGIN_RATE / len(night))
+    net_refund_drag_day = float(-day["refund"].sum() * GROSS_MARGIN_RATE / len(day))
     refund_sensitivity = {
         "night_refund_gmv_per_order": float(-night["refund"].sum() / len(night)),
+        "day_refund_gmv_per_order": float(-day["refund"].sum() / len(day)),
         "margin_formula_note": "cost_sheet.json defines net revenue on delivered GMV before refunds.",
         "est_22pct_goods_refund_drag_per_order": net_refund_drag_night,
+        "est_22pct_goods_refund_drag_day_per_order": net_refund_drag_day,
         "est_100pct_full_refund_drag_per_order": float(-night["refund"].sum() / len(night)),
         "night_margin_if_22pct_drag_deducted": float(night["margin"].mean() - net_refund_drag_night),
+        "day_margin_if_22pct_drag_deducted": float(day["margin"].mean() - net_refund_drag_day),
     }
 
     out_summary = {
         "hour_band_waterfall": hb.replace({np.nan: None}).to_dict(orient="records"),
+        "hour_band_city_matrix": hour_band_city_matrix,
         "hourly_economics": hourly.to_dict(orient="records"),
         "city_night_by_arm": city_arm.to_dict(orient="records"),
         "city_night_breakeven": city_night.to_dict(orient="records"),

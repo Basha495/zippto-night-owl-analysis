@@ -19,6 +19,21 @@ Formula (`cost_sheet.json`): `net_revenue = 0.22 × (GMV − discount) + deliver
 
 *Night consumes 100% of the `₹2,060,800` fixed store cost (16 night-enabled stores × 56 launch nights × ₹2,300/night). Daytime (`06–23`) generates **+₹14.03M** contribution across 144,383 orders (`+₹97.17/order`).*
 
+### Contribution Margin by Intraday Slot & City (₹ / Order)
+
+| Hour Slot (IST) | Bengaluru | Mumbai | Gurugram | Hyderabad | All Cities |
+|---|---:|---:|---:|---:|---:|
+| 00:00–02:00 | −₹1.96 | −₹9.26 | −₹51.11 | −₹52.31 | **−₹21.48** |
+| 02:00–04:00 | −₹1.28 | −₹9.81 | −₹49.54 | −₹51.72 | **−₹21.62** |
+| **All Night** | **−₹1.77** | **−₹9.41** | **−₹50.65** | **−₹52.14** | **−₹21.52** |
+| 04:00–12:00 | ₹97.70 | ₹97.62 | ₹98.12 | ₹96.94 | **₹97.61** |
+| 12:00–17:00 | ₹99.50 | ₹98.39 | ₹99.33 | ₹98.11 | **₹98.88** |
+| 17:00–22:00 | ₹96.97 | ₹97.74 | ₹98.04 | ₹97.99 | **₹97.58** |
+| 22:00–24:00 | ₹88.85 | ₹90.41 | ₹90.26 | ₹91.37 | **₹90.02** |
+| **All Day** | **₹96.98** | **₹97.14** | **₹97.63** | **₹97.14** | **₹97.17** |
+
+*Caveat: because each store's ₹2,300/night shift cost is spread evenly across its launch-period night orders, this table should **not** be used to rank busy vs quiet individual night hours (e.g., 00–02 vs 02–04).*
+
 ---
 
 ## 2. City × Experiment Arm (Night Orders Only)
@@ -95,7 +110,7 @@ Headline on-time % looks dramatically better at night (**80.31% vs 66.58%**). Ch
 ## 6. Promo Stacking & Refund Sensitivity
 
 - **Double-subsidy trap (`NIGHT15` + Free Delivery):** `NIGHT15` (`~₹60` avg discount) runs on **5,317** night orders (18.1%). Stacked with free delivery (2,837 orders), contribution plunges to **−₹45.23/order** (−₹128.3k loss from just 9.7% of night volume!). Even in control, `NIGHT15` orders lose **−₹18.98/order** vs −₹5.93 for non-promo control orders.
-- **Post-refund sensitivity:** `cost_sheet.json` computes net revenue on delivered GMV before refunds. Night refund GMV averages **₹12.92/order** (2.72% of GMV); deducting 22% goods margin drag cuts night contribution by another **−₹2.84/order** (to **−₹24.36/order**).
+- **Post-refund sensitivity:** `cost_sheet.json` computes net revenue on delivered GMV before refunds. Deducting the 22% goods margin lost on refunded GMV lowers **Night margin by −₹2.84/order** (`−₹21.52 → −₹24.36`) and **Day margin by −₹2.29/order** (`₹97.17 → ₹94.88`). Non-resalable spoilage would push both lower.
 
 ---
 
