@@ -66,6 +66,31 @@ def main() -> None:
         assert len(ue["store_night_matrix"]) == 16, "Expected 16 night-enabled stores"
         assert len(ue["turnaround_scenarios_56n"]) >= 5, "Expected turnaround scenarios"
 
+    # 4c. Validate experiment_summary.json if present
+    exp_path = ROOT / "experiment_summary.json"
+    if exp_path.exists():
+        exp = json.loads(exp_path.read_text(encoding="utf-8"))
+        srm = exp["srm_and_balance"]["srm"]
+        assert srm["free_delivery"] + srm["control"] == 42000, "Expected 42,000 assigned users"
+        assert srm["pass_alpha_0_01"] is True, "SRM check failed"
+        assert exp["population"]["post_launch_orders"] == results["delivered_since_launch"], (
+            "experiment_summary post_launch_orders != results.json delivered_since_launch"
+        )
+        assert len(exp["novelty_decay"]["weekly_table"]) == 8, "Expected 8 weekly decay rows"
+        assert len(exp["bonus_forecast_enhanced"]["dow_seasonality"]) == 7, "Expected 7 DOW rows"
+        assert len(exp["bonus_forecast_enhanced"]["daily_forecast_28d"]) == 28, "Expected 28 forecast days"
+
+    # 4c. Validate experiment_summary.json if present
+    exp_path = ROOT / "experiment_summary.json"
+    if exp_path.exists():
+        exp = json.loads(exp_path.read_text(encoding="utf-8"))
+        assert exp["population"]["assigned_users"] == 42000, "Expected 42,000 assigned users"
+        assert exp["srm_and_balance"]["srm"]["pass_alpha_0_01"] is True, "SRM check failed"
+        assert len(exp["novelty_decay"]["weekly_table"]) == 8, "Expected 8 weekly novelty rows"
+        assert len(exp["bonus_forecast_enhanced"]["control_steady_state_scaled_42k"]["forecast_weeks_9_12"]) == 4, (
+            "Expected 4 forecast weeks"
+        )
+
     # 5. Validate analysis.sql contains all 12 numbered queries
     sql_text = (ROOT / "analysis.sql").read_text(encoding="utf-8")
     missing_q = [f"Q{i}" for i in range(1, 13) if f"-- Q{i}:" not in sql_text]

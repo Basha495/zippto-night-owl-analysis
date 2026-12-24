@@ -10,7 +10,7 @@
 
 ## Risks and limits
 
-Assignment counts are close (21,098 vs 20,902) and city mix is similar, with all 42,000 users assigned on `2026-09-28`. *(Day 3 will add formal SRM chi-square, pre-period order/GMV & tenure balance tests, p-values, and weekly novelty-decay modeling.)* Delivered-order buyer conversion is not app or checkout conversion. Across the 8 post-launch weeks, free-delivery night orders/assigned user fall from 0.108 in week 1 to 0.084 in week 8, converging to control (0.084), consistent with a novelty fade. Store costs allocate ₹2,300/night across all 16 night-enabled stores × 56 launch nights = 896 store-nights (verified 0 zero-order store-nights; total fixed cost ₹2,060,800).
+Assignment passes **SRM (χ² = 0.9147, p = 0.3389)**, **city mix (p = 0.4925)**, and **pre-period orders (p = 0.8257)** / GMV (p = 0.5337). Signup tenure differs by −2.95 days (p = 0.0088, tiny |SMD| = 0.026); covariate-adjusted ITT is virtually identical (**+0.0968**, p = 1.49e-10 vs unadjusted +0.0966). Full readout: [`EXPERIMENT.md`](EXPERIMENT.md). Across the 8 post-launch weeks, free-delivery lift decays from **+36.57% in Week 1** (p = 5.6e-17) to **−0.03% in Week 8** (0.0842 vs 0.0843, p = 0.994; cluster-robust panel decay **−0.0034/wk, p = 5.37e-14**). Store costs allocate ₹2,300/night across all 16 night-enabled stores × 56 launch nights = 896 store-nights (verified 0 zero-order store-nights; total fixed cost ₹2,060,800).
 
 ## Data quality log (raw → cleaned)
 
@@ -51,10 +51,11 @@ Every query below matches [`analysis.sql`](analysis.sql) and is verified automat
 - **Night AOV:** order-level ₹475.54 vs ₹474.54; buyer-level mean ₹473.89 vs ₹474.34 (diff −₹0.45, 95% CI [−₹6.45, +₹5.56] — not significant).
 - **Night contribution margin:** order-level −₹32.92 vs −₹8.31; buyer-level mean −₹33.16 vs −₹8.41 (diff −₹24.75, 95% CI [−₹26.36, −₹23.14] — significant deterioration).
 
-## Bonus preview: daytime orders & 4-week outlook
+## Bonus: daytime spillover (DiD) & enhanced 4-week forecast
 
-- Descriptive cohort cut: night users averaged **3.44** day orders/customer during launch vs **3.97** for day-only customers (86.3% of night users also placed a day order). Selection-biased; Day 3 will add a pre/post difference-in-differences check.
-- Transparent OLS trend on 8 weekly night totals forecasts 3,436 orders (week 9) → 3,281 (week 12; 95% PI 2,942–3,620).
+- **Why naive cross-section misled:** Night users averaged **3.44** day orders/customer during launch vs **3.97** for day-only users (selection-biased because 4,420 zero-order users are omitted).
+- **Causal DiD (`free_delivery` vs `control`, n = 42,000):** Daytime order change `+0.0464 vs +0.0072` → **DiD = +0.0392** (95% CI [−0.0109, +0.0893], **p = 0.1252** — no causal spillover or cannibalization). Daytime GMV DiD is +₹38.53 (p = 0.0184, SMD = 0.023), tempered by a tiny pre-trend drift (−0.0021/wk, p = 0.0325).
+- **Enhanced 4-week forecast (Weeks 9–12):** Blended OLS slopes down (`3,436 → 3,281/wk`, 4w total 13,433) because free delivery's novelty spike fades (`−61.4/wk`). Control-arm steady-state scaled to 42k users stays stable/gently rising (`3,501 → 3,560/wk`, 4w total **14,123**; 8w mean **3,413/wk**). Day-of-week demand is flat (±2.8% around 524/night). Full details in [`EXPERIMENT.md`](EXPERIMENT.md).
 
 ## M7 — AI judgment (verified log)
 
@@ -64,6 +65,7 @@ Every query below matches [`analysis.sql`](analysis.sql) and is verified automat
   1. **Order count error (Day 1):** an early AI-drafted report reported **174,461** delivered orders since launch instead of the verified **`173,726`**.
   2. **Mixed statistical grains (Day 1):** an early draft cited order-level experiment means (AOV ₹475.54 vs ₹474.54; margin −₹32.92 vs −₹8.31) alongside buyer-level Welch CIs (−₹0.45; −₹24.75) without clarifying the unit of analysis.
   3. **Naive SLA & blended-margin interpretation (Day 2):** an initial headline draft treated *"80.31% night on-time > 66.58% day"* as faster service and *"every city is negative"* as a blanket night-closure case. Auditing `promised_minutes` exposed that **night uses a 15-min SLA vs 10-min day** (actual night delivery is **+3.39 min slower**), and splitting by experiment arm revealed **Bengaluru (+₹10.66) and Mumbai (+₹4.52) control orders are already profitable**.
+  4. **Over-claiming parallel pre-trends & blended forecast (Day 3):** an automated draft labeled the pre-trend slope difference (`p = 0.0325`) as *"Parallel pre-trends hold ✅"* and the GMV DiD (`p = 0.0184`) as *"Null spillover"* — checking raw p-values forced honest nuance (tiny SMD magnitude, minor pre-trend drift). Similarly, blended OLS forecast (`3,436 → 3,281`) conflates novelty fade with organic demand.
 
 ## Reproduce
 
@@ -71,6 +73,7 @@ Every query below matches [`analysis.sql`](analysis.sql) and is verified automat
 python download_data.py
 python analyze.py
 python unit_economics.py
+python experiment_analysis.py
 python verify_sql.py
 python tests/check_repo_integrity.py
 streamlit run dashboard.py

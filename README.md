@@ -2,7 +2,7 @@
 
 [![Verify Repository Integrity](https://github.com/Basha495/zippto-night-owl-analysis/actions/workflows/verify.yml/badge.svg)](https://github.com/Basha495/zippto-night-owl-analysis/actions/workflows/verify.yml)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
-![Build Progress](https://img.shields.io/badge/build-Day%202%20of%205-informational)
+![Build Progress](https://img.shields.io/badge/build-Day%203%20of%205-informational)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
 **Do Zippto's midnight-to-4 AM grocery orders lose cash or build a habit?** India AI Open, Round 2 — Data Analyst.
@@ -18,6 +18,7 @@ python -m pip install -r requirements.txt
 python download_data.py        # fetches official v1.1 archive into data/ (raw CSVs stay gitignored)
 python analyze.py              # cleans 340,249 rows -> results.json + powerbi_aggregate.csv
 python unit_economics.py       # builds M2 hour-band, store-night & scenario tables
+python experiment_analysis.py  # M4 SRM/balance, novelty decay, DiD spillover & 4w forecast
 python verify_sql.py           # executes all 12 queries in analysis.sql (SQLite) & asserts exact match
 python tests/check_repo_integrity.py
 ```
@@ -117,7 +118,26 @@ Every answer below is produced by [`analysis.sql`](analysis.sql) and verified 10
 
 ---
 
-## 4. Deep-dive docs & repository map
+## 4. Experiment readout (M4) & bonus highlights
+
+Full balance tests, city-level heterogeneity, weekly novelty table, DiD spillover & DOW forecast: [`EXPERIMENT.md`](EXPERIMENT.md).
+
+| Check / Metric | Unit | Free Delivery | Control | Diff / Lift | p-value | Verdict |
+|---|---|---:|---:|---:|---:|---|
+| SRM (50/50 split) | Assigned users | 21,098 | 20,902 | χ² = 0.9147 | 0.3389 | ✅ Pass |
+| City mix / Pre-orders | Assigned users | — | 3.41 vs 3.41 | −0.0065 | 0.8257 | ✅ Balanced |
+| **Night orders / user (ITT)** | Assigned user | 0.7467 | 0.6501 | **+0.0966 (+14.85%)** | **1.66e-10** | ✅ Significant |
+| Night buyer conversion | Assigned user | 21.53% | 21.18% | +0.35 pp | 0.3773 | Not significant |
+| Night repeat rate (≥2 ord) | Night buyer | 88.11% | 83.26% | +4.85 pp | 5.15e-11 | ✅ Frequency driver |
+| Night margin / user (ITT) | Assigned user | −₹24.58 | −₹5.40 | **−₹19.18** | 8.73e-180 | ❌ Destroys margin |
+| **Novelty decay (W1 → W8)** | User-week panel | +36.57% → | −0.03% (W8) | −0.0034 / wk | **5.37e-14** | ❌ Lift vanishes |
+| Causal DiD: Day orders | Assigned user | +0.0464 | +0.0072 | +0.0392 | 0.1252 | No causal spillover |
+
+- **Bonus forecast (Weeks 9–12):** Blended OLS slopes down (`3,436 → 3,281/wk`) from fading novelty, whereas control-arm steady-state (scaled to 42k users) holds near **3,413–3,560/wk** (**14,123** over 4 weeks).
+
+---
+
+## 5. Deep-dive docs & repository map
 
 | File | Purpose |
 |---|---|
@@ -125,7 +145,8 @@ Every answer below is produced by [`analysis.sql`](analysis.sql) and verified 10
 | [`REPORT.md`](REPORT.md) | Full report: M1–M7 including SQL queries, experiment summary, and **AI judgment log** |
 | [`DATA_QUALITY.md`](DATA_QUALITY.md) | Full M1 audit, UTC→IST matrix, refund lag, nulls & referential checks |
 | [`UNIT_ECONOMICS.md`](UNIT_ECONOMICS.md) | Full M2 analysis: 16-store matrix, break-even, SLA audit, promo stacking & scenarios |
-| [`analyze.py`](analyze.py) · [`unit_economics.py`](unit_economics.py) | Reproducible cleaning, costing, invariant assertions & M2 analytics pipelines |
+| [`EXPERIMENT.md`](EXPERIMENT.md) | Full M4 readout: SRM, balance, exact p-values, novelty decay, DiD spillover & 4w forecast |
+| [`analyze.py`](analyze.py) · [`unit_economics.py`](unit_economics.py) · [`experiment_analysis.py`](experiment_analysis.py) | Reproducible cleaning, costing, invariant assertions, M2 & M4 pipelines |
 | [`analysis.sql`](analysis.sql) · [`verify_sql.py`](verify_sql.py) | All 12 SQL queries + automated SQLite reconciliation harness |
 | [`dashboard.py`](dashboard.py) | Interactive Streamlit dashboard *(standalone aggregate rebuild scheduled Day 4)* |
 | [`powerbi_aggregate.csv`](powerbi_aggregate.csv) · [`store_economics_aggregate.csv`](store_economics_aggregate.csv) | PII-free publish-safe aggregates (zero customer/order/rider IDs; verified by CI) |
@@ -136,12 +157,12 @@ Every answer below is produced by [`analysis.sql`](analysis.sql) and verified 10
 
 ---
 
-## 5. Build progress (22–26 Dec 2026 IST)
+## 6. Build progress (22–26 Dec 2026 IST)
 
 | Day | Date | Milestone | Status |
 |---|---|---|---|
 | **Day 1** | 22 Dec | Vectorized UTC→IST pipeline, M1 audit & assertions, SQLite verification (Q1–Q12), CI checks | ✅ Done |
 | **Day 2** | 23 Dec | M2 hour-band waterfall, control vs free-del margins, 16-store break-even, SLA audit, M7 log | ✅ Done |
-| **Day 3** | 24 Dec | M4 SRM & pre-period balance tests, exact p-values, novelty-fade test, Bonus DiD & forecast | ⏳ Next |
+| **Day 3** | 24 Dec | M4 SRM & pre-period balance tests, exact p-values, novelty-fade test, Bonus DiD & forecast | ✅ Done |
 | **Day 4** | 25 Dec | Standalone Streamlit dashboard (no gitignored CSV deps), drill-down & "Ask the Data" chat | ⏳ Planned |
 | **Day 5** | 26 Dec | Exported `CFO_MEMO.pdf` & `REPORT.pdf`, live link, final submission & walkthrough checklist | ⏳ Planned |
