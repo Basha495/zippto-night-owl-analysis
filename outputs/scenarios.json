@@ -1,0 +1,142 @@
+{
+ "by_city": {
+  "Bengaluru": {
+   "orders": 9552.380109565951,
+   "orders_per_store_night": 42.64455406056228,
+   "margin_before_store_per_order": 61.830684802367365,
+   "breakeven_orders_per_store_night": 37.198358830273506,
+   "pnl_4_stores": 75430.20366697572,
+   "lo": 41865.097674916375,
+   "hi": 107577.24537444304,
+   "margin_per_order": 7.896482635928438,
+   "margin_lo": 4.559260104576506,
+   "margin_hi": 10.774459022539288,
+   "prob_positive": 1.0,
+   "pnl_2_stores": 333030.2036669757,
+   "breakeven_retention_2_stores": 0.4361443055242848,
+   "pnl_2_stores_by_retention": {
+    "100%": 333030.2036669757,
+    "90%": 273967.18330027815,
+    "80%": 214904.16293358058,
+    "70%": 155841.142566883
+   },
+   "fee_needed_4_stores": 17.103517364071557,
+   "refund_per_order": 13.699490593954767,
+   "margin_if_refund_margin_lost": 4.88259470525839,
+   "margin_if_full_refund_lost": -5.803007958026329
+  },
+  "Mumbai": {
+   "orders": 8220.49040614007,
+   "orders_per_store_night": 36.69861788455388,
+   "margin_before_store_per_order": 61.93234575854438,
+   "breakeven_orders_per_store_night": 37.137298318507256,
+   "pnl_4_stores": -6085.745862136246,
+   "lo": -35918.25412351378,
+   "hi": 24128.729780100093,
+   "margin_per_order": -0.7403142101583945,
+   "margin_lo": -4.602702299703029,
+   "margin_hi": 2.7780376023984084,
+   "prob_positive": 0.357,
+   "pnl_2_stores": 251514.25413786375,
+   "breakeven_retention_2_stores": 0.5059767977548005,
+   "pnl_2_stores_by_retention": {
+    "100%": 251514.25413786375,
+    "90%": 200602.82872407738,
+    "80%": 149691.403310291,
+    "70%": 98779.97789650463
+   },
+   "fee_needed_4_stores": 25.740314210158395,
+   "refund_per_order": 13.51639537742808,
+   "margin_if_refund_margin_lost": -3.7139211931925717,
+   "margin_if_full_refund_lost": -14.256709587586474
+  },
+  "Gurugram": {
+   "orders": 4726.670616113744,
+   "orders_per_store_night": 21.101208107650642,
+   "margin_before_store_per_order": 61.07845207547171,
+   "breakeven_orders_per_store_night": 37.656488038662154,
+   "pnl_4_stores": -226502.27529715636,
+   "lo": -249638.92595821095,
+   "hi": -203350.29471546604,
+   "margin_per_order": -47.92004641173536,
+   "margin_lo": -56.78715937833207,
+   "margin_hi": -40.221631803034306,
+   "prob_positive": 0.0,
+   "pnl_2_stores": 31097.72470284364,
+   "breakeven_retention_2_stores": 0.8922827509816625,
+   "pnl_2_stores_by_retention": {
+    "100%": 31097.72470284364,
+    "90%": 2227.9522325592698,
+    "80%": -26641.82023772507,
+    "70%": -55511.59270800947
+   },
+   "fee_needed_4_stores": 72.92004641173537,
+   "refund_per_order": 13.734461215932914,
+   "margin_if_refund_margin_lost": -50.941627879240606,
+   "margin_if_full_refund_lost": -61.65450762766828
+  },
+  "Hyderabad": {
+   "orders": 4809.420530688823,
+   "orders_per_store_night": 21.470627369146534,
+   "margin_before_store_per_order": 63.27766500415628,
+   "breakeven_orders_per_store_night": 36.34773817663671,
+   "pnl_4_stores": -210871.09879496112,
+   "lo": -234798.10861861164,
+   "hi": -187701.32101988207,
+   "margin_per_order": -43.845427416753544,
+   "margin_lo": -52.41573478916902,
+   "margin_hi": -36.617239277807855,
+   "prob_positive": 0.0,
+   "pnl_2_stores": 46728.901205038885,
+   "breakeven_retention_2_stores": 0.8464526339101928,
+   "pnl_2_stores_by_retention": {
+    "100%": 46728.901205038885,
+    "90%": 16296.011084534985,
+    "80%": -14136.879035968886,
+    "70%": -44569.76915647279
+   },
+   "fee_needed_4_stores": 68.84542741675352,
+   "refund_per_order": 9.901126350789692,
+   "margin_if_refund_margin_lost": -46.02367521392728,
+   "margin_if_full_refund_lost": -53.74655376754323
+  }
+ },
+ "plans": {
+  "Today: half of users get free delivery, 16 stores": {
+   "stores": 16,
+   "pnl": -631513.4295999989,
+   "lo": null,
+   "hi": null
+  },
+  "Fee for everyone, 16 stores": {
+   "stores": 16,
+   "pnl": -368028.916287278,
+   "lo": -422969.58535578195,
+   "hi": -312939.2985498218
+  },
+  "Fee for everyone, Bengaluru and Mumbai only": {
+   "stores": 8,
+   "pnl": 69344.45780483948,
+   "lo": 25809.05140260207,
+   "hi": 114748.34295480531
+  },
+  "Fee, Gurugram and Hyderabad on 2 stores each, all orders kept": {
+   "stores": 12,
+   "pnl": 147171.083712722,
+   "lo": 92230.41464421808,
+   "hi": 202260.7014501782
+  },
+  "Same, but 20% of Gurugram and Hyderabad orders lost": {
+   "stores": 12,
+   "pnl": 28565.75853114552,
+   "lo": -21682.932604432834,
+   "hi": 79152.80263061132
+  },
+  "Close nights everywhere": {
+   "stores": 0,
+   "pnl": 0.0,
+   "lo": null,
+   "hi": null
+  }
+ }
+}
