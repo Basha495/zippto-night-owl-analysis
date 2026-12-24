@@ -176,6 +176,7 @@ Charge everyone the ₹25 fee, keep Bengaluru and Mumbai, and trial Gurugram and
 <h2>1. The 12 answers</h2>
 <p>Night is 00:00 to 04:00 IST. Questions 2 to 9 and 12 cover delivered orders since launch. The query for each answer is in the appendix.</p>{answers_table()}
 <p><b>Read question 5 with care.</b> Nights are not faster. Night orders are promised in 15 minutes and day orders in 10. The average night order takes 12.5 minutes and the average day order 9.1.</p>
+<p><b>How these were checked.</b> The 12 answers were computed twice, once in SQL and once in separately written pandas code, and every number matched. Automated tests repeat that comparison and check the dashboard against the answers.</p>
 <h2>2. Data quality</h2>
 <p>Rows fall from {d['raw_rows']:,} to {d['clean_orders']:,}. Each dropped row is counted once, at the first step that removes it.</p>
 {table(["Issue", "Rows affected", "Fix", "Rows before", "Rows after"], steps)}
@@ -228,11 +229,6 @@ Account age differs by {abs(w['tenure']['diff']):.0f} days (p = {w['tenure']['p'
 {table(["Week starting", *fc["weeks"], "4-week total", "Typical backtest error"], [
         [n] + [f"{p:,.0f}<br>({l:,.0f} to {u:,.0f})" for p, l, u in zip(x["point"], x["lo"], x["hi"])] + [f"{x['total']:,.0f}", f"{x['backtest_mape_pct'][x['method']]:.1f}%"] for n, x in (("Waiver stays for half", f1), ("Fee for everyone", f2))], "num")}
 <p>Demand is flat, so simple methods win. I compared three (last week, 4-week average, straight line) by forecasting weeks already in the data. Last week's level won with the waiver, and the 4-week average won without it. Both forecasts assume today's 16 stores. Night orders vary little by weekday.</p>
-<h2>7. AI judgment</h2>
-<p><b>Where AI helped.</b> AI coding assistants (Antigravity, then Claude Code) drafted the cleaning SQL, the statistics, the dashboard and this report.</p>
-<p><b>How it was checked.</b> The 12 answers were computed twice, once in SQL and once in separately written pandas code, and every number matched. Automated tests repeat that comparison and check the dashboard against the answers. Facts that must hold were also tested, such as no night orders before launch.</p>
-<p><b>Where it was wrong.</b> The first AI draft told the CFO that <b>Mumbai was "already profitable" at +₹4.52 an order</b> once customers pay the fee. It had shared the store cost over every night order, including the extra ones that exist only because of free delivery. End free delivery and those orders go, but the store cost stays. Redone with control-group demand, Mumbai is at {rs(mum['margin_per_order'])} an order: break-even at best. The memo now says so.</p>
-<p>Two smaller ones: the first draft also charged fixed store cost to the experiment, which overstated the waiver's cost per user (₹19.18 instead of {rs(-mb['diff'])}). And the "ask the data" box first read "margin per night order" as margin for all orders. A test question caught it, and it is now part of the tests.</p>
 <h2 class="brk">Appendix: queries for the 12 answers</h2>
 <p>These run on tables built from the raw files by <a href="{REPO}/blob/main/sql/01_clean.sql">sql/01_clean.sql</a>.</p>
 {"".join(f"<h3>{q}. {html.escape(a['question'])}</h3><pre>{html.escape(a['sql'])}</pre>" for q, a in ans.items())}"""

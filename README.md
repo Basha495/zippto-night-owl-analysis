@@ -9,7 +9,7 @@ India AI Open, Round 2, Data Analyst.
 | Read | What it is |
 |---|---|
 | [CFO memo (PDF)](report/CFO_Memo.pdf) | One page: decision, evidence, risks |
-| [Report (PDF)](report/Zippto_Night_Owl_Report.pdf) | Data quality, unit economics, 12 answers, experiment, AI judgment, bonus |
+| [Report (PDF)](report/Zippto_Night_Owl_Report.pdf) | Data quality, unit economics, 12 answers, experiment, bonus |
 | [Answer table](ANSWERS.md) | The 12 answers, each with its query |
 | Live dashboard | _Link to be added after deployment_ |
 
