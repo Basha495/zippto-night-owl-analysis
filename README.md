@@ -13,7 +13,7 @@ India AI Open, Round 2, Data Analyst.
 | [Answer table](ANSWERS.md) | The 12 answers, each with its query |
 | [Live dashboard](https://basha495-zippto-night-owl-analysis-dashboard-hayvra.streamlit.app) | Filter by city, hour band, week and experiment group, drill down to single orders, and ask the data |
 
-![Dashboard overview](report/dashboard.png)
+![Dashboard overview](report/dashboard.jpg)
 
 ## The 12 answers
 
@@ -57,6 +57,7 @@ The dashboard alone needs only `requirements.txt` and no download.
 | [sql/02_answers.sql](sql/02_answers.sql) | The 12 queries |
 | [src/](src) | Pipeline, experiment, economics and report scripts |
 | [dashboard.py](dashboard.py), [metrics.py](metrics.py), [ask.py](ask.py) | Streamlit app, shared metric definitions, "ask the data" |
+| [theme.css](theme.css), [static/](static) | Look of the app (adapted from the "Glassy Dashboard" design by @automateflows on 21st.dev), its font and background photo |
 | [outputs/](outputs) | Result tables the report and app read |
 | [app_data/](app_data) | Clean orders for the app, with customer and order IDs replaced by running numbers |
 | [tests/](tests) | Recomputes all 12 answers in pandas from the raw files, and checks the app against them |

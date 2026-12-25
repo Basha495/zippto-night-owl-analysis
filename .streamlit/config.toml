@@ -1,9 +1,18 @@
 [theme]
 base = "light"
-primaryColor = "#257de0"
-backgroundColor = "#ffffff"
-secondaryBackgroundColor = "#f5f6f8"
-textColor = "#191919"
+primaryColor = "#00785c"
+backgroundColor = "#faf3eb"
+secondaryBackgroundColor = "#efe2d5"
+textColor = "#120e0c"
+borderColor = "#dccab9"
+font = "Manrope, sans-serif"
+baseFontSize = 14
+
+[server]
+enableStaticServing = true    # serves static/, which holds the font and the background photo
+
+[client]
+toolbarMode = "minimal"        # hides the menu whose Dark option would make text unreadable on the light glass
 
 [browser]
 gatherUsageStats = false

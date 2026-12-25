@@ -43,6 +43,14 @@ def test_dashboard_loads_filters_and_drills():
     assert not app.exception and app.info
 
 
+def test_weekly_charts_run_in_date_order():
+    app = AppTest.from_file(str(ROOT / "dashboard.py"), default_timeout=90).run()
+    app.select_slider[0].set_value((1, 16)).run()         # day orders start in week 1, night orders only in week 9
+    chart = json.loads(app.get("plotly_chart")[0].proto.spec)
+    axis = chart["layout"]["xaxis"].get("categoryarray") or dict.fromkeys(x for trace in chart["data"] for x in trace["x"])
+    assert [int(x[1:].split("<")[0]) for x in axis] == list(range(1, 17))
+
+
 @pytest.mark.parametrize("question, metric, expected", [
     ("what is the most negative margin per night order by city", "margin", ANS["Q7"][0]["night_margin_per_order_inr"]),
     ("How much money are nights losing?", "pnl", -631513.43),
