@@ -1,5 +1,5 @@
 streamlit==1.44.1
 duckdb==2.0.1
-pandas==2.2.3
-numpy==2.2.2
+pandas==2.3.3
+numpy==2.3.5
 plotly==6.0.1
