@@ -11,7 +11,7 @@ India AI Open, Round 2, Data Analyst.
 | [CFO memo (PDF)](report/CFO_Memo.pdf) | One page: decision, evidence, risks |
 | [Report (PDF)](report/Zippto_Night_Owl_Report.pdf) | Data quality, unit economics, 12 answers, experiment, bonus |
 | [Answer table](ANSWERS.md) | The 12 answers, each with its query |
-| Live dashboard | _Link to be added after deployment_ |
+| [Live dashboard](https://basha495-zippto-night-owl-analysis-dashboard-hayvra.streamlit.app) | Filter by city, hour band, week and experiment group, drill down to single orders, and ask the data |
 
 ![Dashboard overview](report/dashboard.png)
 

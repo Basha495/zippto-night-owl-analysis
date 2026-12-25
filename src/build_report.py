@@ -20,7 +20,7 @@ matplotlib.use("svg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 REPO = "https://github.com/Basha495/zippto-night-owl-analysis"
-DASHBOARD = ""  # paste the Streamlit link here and rebuild
+DASHBOARD = "https://basha495-zippto-night-owl-analysis-dashboard-hayvra.streamlit.app"
 BLUE, RED, GREEN, INK, MUTED, GRID = "#257de0", "#ec4647", "#00b894", "#191919", "#666666", "#e6e6e6"
 plt.rcParams.update({"font.family": "Segoe UI, DejaVu Sans".split(", "), "font.size": 9, "text.color": INK, "axes.edgecolor": GRID, "axes.labelcolor": MUTED,
                      "xtick.color": MUTED, "ytick.color": MUTED, "axes.spines.top": False, "axes.spines.right": False, "axes.spines.left": False,
