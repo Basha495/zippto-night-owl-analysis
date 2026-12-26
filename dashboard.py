@@ -2,6 +2,7 @@
 
 Reads only files committed to the repo (app_data/ and outputs/), so it runs on Streamlit Cloud as is.
 """
+import importlib
 import json
 import textwrap
 
@@ -11,6 +12,8 @@ import streamlit as st
 
 import ask
 from metrics import METRICS, ROOT, build_sql, connect, fmt
+
+importlib.reload(ask)   # Streamlit Cloud keeps the old ask.py in memory after an update
 
 INK, MUTED, GRID, SURFACE, FONT = "#25201e", "#423731", "rgba(74,49,33,.16)", "#f4eadf", "Manrope, sans-serif"
 BAND = {"Night": "#00785c", "Day": "#a86a00"}
