@@ -86,6 +86,19 @@ def habit(con, u: pd.DataFrame) -> dict:
     }
 
 
+def order_size(con) -> pd.DataFrame:
+    """Margin by basket size for night orders that paid the Rs 25 fee, before store cost."""
+    t = con.sql("""
+        WITH o AS (SELECT gmv::DOUBLE AS gmv, margin_before_store AS m FROM launch_orders WHERE band = 'Night' AND experiment_group = 'control')
+        SELECT CASE WHEN gmv < 200 THEN 'Under ₹200' WHEN gmv < 300 THEN '₹200 to 300' WHEN gmv < 400 THEN '₹300 to 400'
+                    WHEN gmv < 500 THEN '₹400 to 500' WHEN gmv < 700 THEN '₹500 to 700' ELSE '₹700 and over' END AS order_size,
+               count(*) AS orders, 100.0 * count(*) / sum(count(*)) OVER () AS share_of_orders, avg(m) AS margin_before_store,
+               100.0 * sum(m) / sum(sum(m)) OVER () AS share_of_margin
+        FROM o GROUP BY 1 ORDER BY min(gmv)""").df()
+    t.to_csv(OUT / "margin_by_order_size.csv", index=False, float_format="%.4f", encoding="utf-8")
+    return t
+
+
 def forecast(con) -> dict:
     """Weekly night orders for the 4 weeks after the data ends, with the waiver and without it."""
     wk = con.sql("""SELECT week, experiment_group AS grp, count(*) AS n FROM launch_orders WHERE band = 'Night'
@@ -120,6 +133,7 @@ def main() -> None:
     con = build()
     u = user_table(con)
     s, h, fc = scenarios(con, u), habit(con, u), forecast(con)
+    print(order_size(con).to_string())
     save_json("scenarios.json", s)
     save_json("habit.json", h)
     save_json("forecast.json", fc)

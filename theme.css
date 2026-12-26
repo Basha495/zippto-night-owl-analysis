@@ -158,14 +158,14 @@
 .stApp [data-testid="stSliderThumbValue"] { color: var(--ink); font-weight: 700; }
 [data-testid="stSlider"] [role="slider"][disabled] { background-color: #a3917f; }
 .stApp [role="slider"][disabled] [data-testid="stSliderThumbValue"] { color: var(--faint); }
-.stButton button, [data-testid="stFormSubmitButton"] button {
+:is(.stButton, .stDownloadButton) button, [data-testid="stFormSubmitButton"] button {
   border: 1px solid var(--rim); border-radius: 999px; background: var(--raised); color: var(--ink);
   box-shadow: 0 2px 7px rgb(var(--shadow) / 8%);
 }
-.stButton button:hover { border-color: var(--line); background: var(--surface); color: var(--ink); }
+:is(.stButton, .stDownloadButton) button:hover { border-color: var(--line); background: var(--surface); color: var(--ink); }
 [data-testid="stFormSubmitButton"] button, [data-testid="stFormSubmitButton"] button:hover { border-color: transparent; background: var(--primary); color: #fffaf5; }
 [data-testid="stFormSubmitButton"] button:hover { filter: brightness(1.2); }
-.stButton button p, [data-testid="stFormSubmitButton"] button p { font-weight: 720; }
+:is(.stButton, .stDownloadButton) button p, [data-testid="stFormSubmitButton"] button p { font-weight: 720; }
 [data-testid="stChatMessage"] { padding: 6px 0; background: none; }
 [data-testid="stChatMessageAvatarUser"] { background: var(--raised); color: var(--ink); }
 [data-testid="stChatMessageAvatarAssistant"] { border-radius: 50%; background: radial-gradient(ellipse at 32% 24%, #faf7fe 5%, #72ecf1 25%, transparent 58%), radial-gradient(ellipse at 67% 54%, #e1b7f9, #815add 55%, #353467 79%); }

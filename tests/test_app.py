@@ -3,6 +3,7 @@ import json
 import sys
 from pathlib import Path
 
+import pandas as pd
 import pytest
 from streamlit.testing.v1 import AppTest
 
@@ -91,6 +92,29 @@ def test_ask_refuses_instead_of_guessing(con, question):
 @pytest.mark.parametrize("question", ask.EXAMPLES)
 def test_example_questions_work(con, question):
     assert "table" in ask.answer(con, question)
+
+
+def test_order_sizes_match_the_orders(con):
+    sizes = pd.read_csv(ROOT / "outputs/margin_by_order_size.csv")
+    n, margin, small = con.execute("""SELECT count(*), sum(margin + store_cost), sum(CASE WHEN gmv < 200 THEN 1 ELSE 0 END)
+        FROM orders WHERE band = 'Night' AND experiment_group = 'control'""").fetchone()
+    assert sizes.orders.sum() == n and sizes.orders[0] == small
+    assert (sizes.orders * sizes.margin_before_store).sum() == pytest.approx(margin, abs=5)
+    assert sizes.share_of_margin.sum() == pytest.approx(100, abs=0.01)
+
+
+def test_margin_steps_add_up():
+    app = AppTest.from_file(str(ROOT / "dashboard.py"), default_timeout=90).run()
+    charts = [json.loads(c.proto.spec)["data"][0] for c in app.get("plotly_chart")]
+    steps = next(c for c in charts if c["type"] == "waterfall")
+    assert sum(steps["y"]) == pytest.approx(ANS["Q6"][0]["margin_per_order_inr"], abs=0.006)
+    assert steps["text"][-1] == f"−₹{-ANS['Q6'][0]['margin_per_order_inr']}"
+
+
+def test_cleaning_steps_end_at_the_clean_orders():
+    app = AppTest.from_file(str(ROOT / "dashboard.py"), default_timeout=90).run()
+    table = next(d.value for d in app.dataframe if "Rows left" in d.value)
+    assert table["Rows left"].iloc[-1] == f"{ANS['Q1'][0]['delivered_orders']:,}"
 
 
 def test_store_cost_is_fully_allocated(con):

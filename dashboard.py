@@ -68,6 +68,16 @@ def show(fig, key):
     st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False}, key=key)
 
 
+def download(df: pd.DataFrame, label: str, name: str):
+    st.download_button(label, df.to_csv(index=False).encode("utf-8-sig"), f"zippto_{name}.csv", "text/csv", key=f"dl_{name}")
+
+
+def every_label(fig):
+    """Show each bar's label, on two lines and smaller on phones."""
+    names = fig.data[0].x
+    fig.update_xaxes(tickmode="array", tickvals=list(names), ticktext=[n.replace(" ", "<br>", 1) if PHONE else n for n in names], tickangle=0, tickfont=dict(size=10 if PHONE else 12))
+
+
 def lines(df, metric, by, colors, names=None, prefix="", suffix=""):
     fig = go.Figure()
     for k, color in colors.items():
@@ -150,6 +160,23 @@ with tabs[0]:
             fig = lines(wk, "on_time", "band", BAND, suffix="%")
             fig.update_yaxes(range=[0, 100])
             show(fig, "w_ontime")
+        download(wk.assign(week_starting=wk.week.map(lambda w: f"{pd.Timestamp('2026-08-03') + pd.Timedelta(weeks=w - 1):%Y-%m-%d}")).drop(columns="label"), "Download the weekly numbers (CSV)", "weekly")
+
+        steps = run(f"""SELECT count(*) AS n, avg(0.22 * (gmv - discount)) AS goods, avg(delivery_fee) AS fee, -avg(rider_cost) AS rider, -7.0 AS packaging,
+            -avg(store_cost) AS store, avg(margin) AS margin FROM orders WHERE {where} AND band = 'Night'""").iloc[0]
+        if steps.n:
+            parts = [steps[k] for k in ("goods", "fee", "rider", "packaging", "store")]
+            fig = go.Figure(go.Waterfall(x=["22% of goods", "Delivery fee", "Rider", "Packaging", "Night store", "Margin"], y=[*parts, 0], measure=["relative"] * 5 + ["total"],
+                                         text=[fmt("margin", v) for v in (*parts, steps.margin)], textposition="outside", cliponaxis=False, hoverinfo="skip",
+                                         increasing=dict(marker_color=GAIN), decreasing=dict(marker_color=LOSS), totals=dict(marker_color=INK), connector=dict(line=dict(color=GRID, width=1))))
+            style(fig, 320, prefix="₹", legend=False)
+            fig.update_layout(margin=dict(l=8, r=8, t=26, b=8))
+            fig.update_traces(textfont=dict(color=INK))
+            every_label(fig)
+            with card("steps"):
+                st.subheader("How one night order makes or loses money")
+                show(fig, "steps")
+                st.caption("Average per night order for the filters above. The store costs ₹2,300 a night however many orders come in, so its share falls as orders rise.")
 
         hb = run(build_sql(["margin"], ["hour_band", "city"], where)).pivot(index="hour_band", columns="city", values="margin")
         hb = hb[[c for c in CITIES if c in hb]]
@@ -202,6 +229,7 @@ with tabs[1]:
                 st.subheader("Orders")
                 st.dataframe(detail, hide_index=True, use_container_width=True, height=320)
                 st.caption(f"{len(detail):,} orders shown (limit 2,000).")
+                download(detail, "Download these orders (CSV)", "orders")
 
 # ---------------------------------------------------------------- experiment
 with tabs[2]:
@@ -225,6 +253,19 @@ with tabs[2]:
     with card("novelty"):
         st.markdown("**Lift in night orders per user, by launch week** (bars show 95% confidence intervals, all cities)")
         show(style(fig, 320, suffix="%", legend=False), "novelty")
+
+    places = pd.DataFrame(e["by_city"]).T.loc[CITIES[::-1]]
+    fig = go.Figure(go.Scatter(x=places.lift, y=places.index, mode="markers", marker=dict(size=11, color=GROUP["free_delivery"]), hovertemplate="%{x:.1f}%<extra></extra>",
+                               error_x=dict(type="data", symmetric=False, array=places.lift_hi - places.lift, arrayminus=places.lift - places.lift_lo, color="#8d7b6e", thickness=1.5, width=0)))
+    style(fig, 230, legend=False)
+    fig.update_layout(hovermode="closest")
+    fig.update_xaxes(range=[-5, 72], ticksuffix="%", showgrid=True, gridcolor=GRID, zeroline=True, zerolinecolor="rgba(74,49,33,.5)")
+    fig.update_yaxes(automargin=True, showgrid=False, zeroline=False)
+    fig.add_vline(x=e["breakeven_lift_pct"], line=dict(color=MUTED, dash="6px,4px", width=1.5))
+    with card("lift_city"):
+        st.markdown("**Lift by city, all 8 weeks** (bars show 95% confidence intervals)")
+        show(fig, "lift_city")
+        st.caption(f"No city comes near the {e['breakeven_lift_pct']:.0f}% needed (dashed line). The intervals overlap, so do not read much into the differences between cities.")
 
     users = load("app_data/assigned_users.csv")
     users = users[users.city.isin(city or CITIES)].groupby("experiment_group").assigned_users.sum()
@@ -278,6 +319,20 @@ with tabs[3]:
             col.metric("8-week result", fmt("pnl", pnl))
             col.caption(f"{orders / (n * NIGHTS):.0f} orders per store per night; needs {v['breakeven_orders_per_store_night']:.0f}" if n else "Closed at night")
     st.container(key="total").metric("Total, all cities, ₹25 fee for everyone", fmt("pnl", sum(result)))
+
+    size = load("outputs/margin_by_order_size.csv")
+    fig = go.Figure(go.Bar(x=size.order_size, y=size.margin_before_store, width=.5, marker=dict(color=[GAIN if v >= 0 else LOSS for v in size.margin_before_store], cornerradius=4),
+                           text=[fmt("margin", v) for v in size.margin_before_store], textposition="outside", textfont=dict(color=INK), cliponaxis=False, customdata=size.share_of_orders,
+                           hovertemplate="%{customdata:.0f}% of orders<extra></extra>"))
+    style(fig, 300, prefix="₹", legend=False)
+    fig.update_layout(hovermode="closest", margin=dict(l=8, r=8, t=26, b=8))
+    every_label(fig)
+    small = size.head(2)[["share_of_orders", "share_of_margin"]].sum()
+    with card("order_size"):
+        st.subheader("Small night orders earn almost nothing")
+        show(fig, "order_size")
+        st.caption(f"Margin per order before store cost, by order value, for night orders that paid the ₹25 fee. Orders under ₹300 are {small.share_of_orders:.0f}% of these orders but only "
+                   f"{small.share_of_margin:.0f}% of this margin. How customers would react to a minimum order value has not been tested.")
 
     fig = go.Figure()
     hist = [f"W{w}" for w in range(9, 17)]
@@ -333,6 +388,17 @@ with tabs[4]:
 # ---------------------------------------------------------------- definitions
 with tabs[5]:
     dq = load("outputs/data_quality.json")
+    with card("cleaning"):
+        st.subheader("From raw rows to clean orders")
+        left, steps = dq["raw_rows"], [("Raw rows", "As downloaded", 0)]
+        steps += [("Time zones", f"{dq['utc_rows']:,} rows in UTC moved to IST", 0), ("City names", f"{dq['city_spellings']} spellings mapped to 4 cities ({dq['city_rows_changed']:,} rows)", 0),
+                  ("Duplicates", "One row kept per order", dq["dup_rows"]), ("Test orders", "Dropped", dq["test_rows"]), ("Cancelled orders", "Dropped: never delivered", dq["cancelled_rows"]),
+                  ("Refund rows", "Moved onto the original order", dq["refund_rows"])]
+        table = []
+        for name, what, drop in steps:
+            left -= drop
+            table.append({"Step": name, "What was done": what, "Rows removed": f"{drop:,}", "Rows left": f"{left:,}"})
+        st.dataframe(pd.DataFrame(table), hide_index=True, use_container_width=True)
     card("definitions").markdown(f"""
 - **Orders**: {dq['clean_orders']:,} delivered orders over 16 weeks, cleaned from {dq['raw_rows']:,} raw rows. {dq['launch_orders']:,} of them are since launch.
 - **Night**: placed 00:00 to 04:00 IST. Everything else is day.

@@ -13,7 +13,7 @@ Zippto, a grocery delivery company, began delivering from midnight to 4 AM on 28
 | [CFO memo (PDF)](report/CFO_Memo.pdf) | One page: decision, evidence, risks |
 | [Report (PDF)](report/Zippto_Night_Owl_Report.pdf) | Data quality, unit economics, 12 answers, experiment, bonus |
 | [Answer table](ANSWERS.md) | The 12 answers, each with its query |
-| [Live dashboard](https://basha495-zippto-night-owl-analysis-dashboard-hayvra.streamlit.app) | Filter by city, hour band, week and experiment group, drill down to single orders, and ask the data |
+| [Live dashboard](https://basha495-zippto-night-owl-analysis-dashboard-hayvra.streamlit.app) | Filter by city, hour band, week and experiment group, drill down to single orders, download the numbers, and ask the data |
 
 ![Dashboard overview](report/dashboard.jpg)
 
@@ -25,7 +25,7 @@ Zippto, a grocery delivery company, began delivering from midnight to 4 AM on 28
 | **2** (23 Dec) | Built margin per order by hour band and city, and the orders each store needs to break even | [4568566], [710b5ff] |
 | **3** (24 Dec) | Analysed the experiment: random split, lift, fading effect, 4-week forecast. Then rebuilt the whole analysis in SQL and corrected an earlier result: Mumbai breaks even, it is not profitable | [f649ce4], [7d03b5d] |
 | **4** (25 Dec) | Put the dashboard online, redesigned it, fixed the order of the weekly charts and made it work on phones | [2ade561], [7449519] |
-| **5** (26 Dec) | Proofread the memo and report, fixed "ask the data" for questions about the highest loss, and built the final PDFs | [13084b1], [all commits] |
+| **5** (26 Dec) | Proofread the memo and report, fixed "ask the data" for questions about the highest loss, added margin by order size, a step-by-step margin chart, lift by city and CSV downloads, and built the final PDFs | [13084b1], [all commits] |
 
 [1594885]: https://github.com/Basha495/zippto-night-owl-analysis/commit/1594885
 [0d703d4]: https://github.com/Basha495/zippto-night-owl-analysis/commit/0d703d4
@@ -54,6 +54,10 @@ Zippto, a grocery delivery company, began delivering from midnight to 4 AM on 28
 | 10 | Duplicate rows removed | 3,702 |
 | 11 | Raw rows in UTC | 102,224 |
 | 12 | Night orders per assigned user | Free delivery 0.7467, control 0.6501, lift +14.85% |
+
+## Also in the data: small night orders earn almost nothing
+
+Among night orders that paid the ₹25 fee, those under ₹300 are 22% of orders but bring only 4% of the margin before store cost. Whether a minimum order value would help has not been tested, so it is an idea for the next experiment, not part of the decision.
 
 ## Run it
 

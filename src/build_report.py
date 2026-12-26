@@ -31,6 +31,7 @@ dq, ans, ex, sc, hb, fc = map(J, ["data_quality.json", "answers.json", "experime
 band = pd.read_csv(OUT / "margin_by_band.csv").set_index("band")
 hours = pd.read_csv(OUT / "margin_by_hourband_city.csv")
 weekly = pd.read_csv(OUT / "experiment_weekly.csv")
+sizes = pd.read_csv(OUT / "margin_by_order_size.csv")
 bycity, plans, eff, buy, nov = sc["by_city"], sc["plans"], ex["effects"], ex["buyers"], ex["novelty"]
 
 
@@ -219,12 +220,18 @@ Account age differs by {abs(w['tenure']['diff']):.0f} days (p = {w['tenure']['p'
 <li><b>Customers may have known it was temporary,</b> which would pull orders forward. The data cannot show this.</li>
 <li><b>Eight weeks, one season.</b> The decision is still safe: it depends on the waiver missing {ex['breakeven_lift_pct']:.0f}%, and even week 1's upper limit was {weekly.lift_hi[0]:.0f}%.</li></ul>
 <h2>5. Dashboard</h2>
-<p>A Streamlit app shows orders, GMV, AOV, margin per order, repeat rate and on-time %, filtered by city, hour band, week and experiment group. It drills from city to store to week to single orders, and includes a store-count calculator and an "ask the data" box.{" <a href='" + DASHBOARD + "'>Open the dashboard</a>." if DASHBOARD else " The link is in the repo README."}</p>
+<p>A Streamlit app shows orders, GMV, AOV, margin per order, repeat rate and on-time %, filtered by city, hour band, week and experiment group. It drills from city to store to week to single orders, and includes a store-count calculator, CSV downloads and an "ask the data" box.{" <a href='" + DASHBOARD + "'>Open the dashboard</a>." if DASHBOARD else " The link is in the repo README."}</p>
 <h2>6. Bonus analysis</h2>
 <h3>Do night users order more during the day too? No.</h3>
 <p>The {nb['n']:,} night customers placed {nb['pre']:.2f} day orders each in the 8 weeks before launch and {nb['post']:.2f} in the 8 weeks after. Everyone else went from {hb['others']['pre']:.2f} to {hb['others']['post']:.2f}. The experiment gives the fairer test, and it also finds no clear effect (+{did['diff']:.3f} day orders per user, 95% CI {n2(did['lo'])} to {n2(did['hi'])}). Nights did not take orders from the day either.</p>
 <h3>Is there a habit?</h3>
 <p>About {ret[0]:.0f}% of night customers order at night again one week after their first night order, and {ret[-1]:.0f}% seven weeks after. The rate barely moves, which suggests a steady core. Free delivery raises the rate at first ({rg['free_delivery_weeks_1_3']:.0f}% against {rg['control_weeks_1_3']:.0f}% in weeks 1 to 3) but hardly at all later ({rg['free_delivery_weeks_4_7']:.0f}% against {rg['control_weeks_4_7']:.0f}% in weeks 4 to 7). The {ans['Q8']['rows'][0]['night_repeat_rate_pct']}% repeat rate sounds stronger, but it only asks for two orders in 8 weeks.</p>
+<h3>Small night orders earn almost nothing</h3>
+{table(["Night orders that paid the fee"] + list(sizes.order_size), [
+        ["Share of orders"] + [f"{v:.0f}%" for v in sizes.share_of_orders],
+        ["Margin per order before store cost"] + [rs(v, 0) for v in sizes.margin_before_store],
+        ["Share of this margin"] + [f"{abs(v):.0f}%" if round(v) == 0 else f"{v:.0f}%" for v in sizes.share_of_margin]], "num")}
+<p>Orders under ₹300 are {sizes.share_of_orders[:2].sum():.0f}% of these orders but bring only {sizes.share_of_margin[:2].sum():.0f}% of the margin, because rider and packaging cost the same for any basket. A minimum of ₹200 would remove very little loss, so the gain would have to come from larger baskets. That has not been tested, so it is an idea for the next experiment, not part of the decision.</p>
 <h3>Night orders over the next 4 weeks</h3>
 {table(["Week starting", *fc["weeks"], "4-week total", "Typical backtest error"], [
         [n] + [f"{p:,.0f}<br><span style='white-space:nowrap'>({l:,.0f} to {u:,.0f})</span>" for p, l, u in zip(x["point"], x["lo"], x["hi"])] + [f"{x['total']:,.0f}", f"{x['backtest_mape_pct'][x['method']]:.1f}%"] for n, x in (("Waiver stays for half", f1), ("Fee for everyone", f2))], "num")}
