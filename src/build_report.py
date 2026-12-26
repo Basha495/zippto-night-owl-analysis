@@ -74,7 +74,7 @@ def chart_novelty():
     fig, ax = plt.subplots(figsize=(6.9, 2.3))
     ax.errorbar(weekly.launch_week, weekly.lift, yerr=[weekly.lift - weekly.lift_lo, weekly.lift_hi - weekly.lift], color=GREEN, ecolor="#9c9c9c", elinewidth=1.2, lw=2, marker="o", ms=6)
     ax.axhline(ex["breakeven_lift_pct"], color=MUTED, ls=(0, (6, 4)), lw=1.3)
-    ax.text(8.3, ex["breakeven_lift_pct"] + 2, f"Lift needed to pay for the waiver: {ex['breakeven_lift_pct']:.0f}%", ha="right", color=MUTED)
+    ax.text(8.3, ex["breakeven_lift_pct"] + 3.5, f"Lift needed to pay for the waiver: {ex['breakeven_lift_pct']:.0f}%", ha="right", color=MUTED)
     for w in (1, 8):
         ax.text(w + 0.12, weekly.lift[w - 1] + 2, f"{abs(weekly.lift[w - 1]):.0f}%")
     ax.axhline(0, color="#b0b0b0", lw=1); ax.grid(axis="y", color=GRID, lw=0.8); ax.set_axisbelow(True)
@@ -107,7 +107,7 @@ def memo():
     return f"""<div class="memo"><h1>Keep nights, bring back the ₹25 fee, and halve night stores in Gurugram and Hyderabad</h1>
 <p class="sub">To: CFO, Zippto &nbsp;|&nbsp; Night Owl, 28 September to 22 November 2026 (8 weeks, {dq['night_orders']:,} delivered night orders)</p>
 <div class="box"><p><b>You are right that nights burn cash: {lakh(night_total)} in 8 weeks, or {rs(band.margin['Night'])} an order, against {rs(band.margin['Day'])} earned per day order.</b>
-Growth is right that night customers come back. But free delivery does not cause the habit, and it makes the loss worse. The fix is the fee and the store count, not a shutdown.</p></div>
+The growth team is right that night customers come back. But free delivery does not cause the habit, and it makes the loss worse. The fix is the fee and the store count, not a shutdown.</p></div>
 <h2>Decision requested</h2>
 <ol><li><b>End free night delivery now</b> and charge everyone ₹25.</li>
 <li><b>Keep all 4 night stores in Bengaluru and in Mumbai.</b></li>
@@ -115,16 +115,16 @@ Growth is right that night customers come back. But free delivery does not cause
 {chart_plans()}
 <p class="sub">Result over the same 8 weeks under each plan. Fee plans use the control group's demand, scaled to all users.</p>
 <h2>Evidence</h2>
-<ol><li><b>The loss is a store-density problem.</b> A night order earns {rs(band.margin_before_store['Night'], 0)} before store cost, but each store costs ₹2,300 a night. With the fee, a store needs about 37 orders a night.
+<ol><li><b>The loss is a store-density problem.</b> A night order earns {rs(band.margin_before_store['Night'], 0)} before store cost, but each store costs ₹2,300 a night. With the ₹25 fee an order would earn about ₹62, so a store needs about 37 orders a night.
 Bengaluru would get {ben['orders_per_store_night']:.0f}, Mumbai {mum['orders_per_store_night']:.0f}, Gurugram and Hyderabad {gur['orders_per_store_night']:.0f} each. Those last two cities make {gh_loss:.0%} of today's loss.</li>
 <li><b>Free delivery does not pay.</b> In a randomised test on 42,000 users it raised night orders by {no['lift']:.0f}% (95% CI {no['lift_lo']:.0f}% to {no['lift_hi']:.0f}%). It needed {ex['breakeven_lift_pct']:.0f}% to cover the lost fee.
 The lift fell from {weekly.lift[0]:.0f}% in week 1 to zero in week 8. It cost {lakh(ex['waiver_cost_8w'])} and brought in no clear increase in the number of night customers.</li>
-<li><b>The night habit is real but stays at night.</b> In any later week, about {sum(ret) / len(ret):.0f}% of night customers order at night again, with no decline over 7 weeks. From week 4 the rate is {rg['free_delivery_weeks_4_7']:.0f}% with free delivery and {rg['control_weeks_4_7']:.0f}% without.
+<li><b>The night habit is real but stays at night.</b> In any later week, about {sum(ret) / len(ret):.0f}% of night customers order at night again, with almost no decline over 7 weeks. From the fourth week after a first night order, the rate is {rg['free_delivery_weeks_4_7']:.0f}% with free delivery and {rg['control_weeks_4_7']:.0f}% without.
 Their daytime orders did not move ({nb['pre']:.2f} per customer in the 8 weeks before launch, {nb['post']:.2f} after), so nights should be judged on their own margin.</li></ol>
 <h2>Risks</h2>
-<ul><li><b>Refunds are not in the cost sheet.</b> Night refunds average {rs(refund_night, 0)} an order. If Zippto bears them in full, even Bengaluru falls from {rs(ben['margin_per_order'])} to about {rs(ben['margin_if_full_refund_lost'])} an order. Finance should confirm who pays before step 2 is treated as permanent.</li>
+<ul><li><b>Refunds are not in the cost sheet.</b> Night refunds average {rs(refund_night, 0)} an order. If Zippto bears them in full, even Bengaluru falls from {rs(ben['margin_per_order'])} to about {rs(ben['margin_if_full_refund_lost'])} an order. Finance should confirm who pays before decision 2 is treated as permanent.</li>
 <li><b>Mumbai is break-even, not profitable</b>: {rs(mum['margin_per_order'])} an order (95% CI {rs(mum['margin_lo'])} to {rs(mum['margin_hi'])}). Review it after 4 weeks.</li>
-<li><b>We have not measured how many orders survive a store closure.</b> The two trial cities need to keep about {gur['breakeven_retention_2_stores']:.0%} (Gurugram) and {hyd['breakeven_retention_2_stores']:.0%} (Hyderabad). If they lose 20%, the trial costs about {lakh(-(gur['pnl_2_stores_by_retention']['80%'] + hyd['pnl_2_stores_by_retention']['80%']))} per 8 weeks.</li>
+<li><b>We have not measured how many orders survive a store closure.</b> The two trial cities need to keep about {gur['breakeven_retention_2_stores']:.0%} (Gurugram) and {hyd['breakeven_retention_2_stores']:.0%} (Hyderabad). If both lose 20% of their orders, these two cities together lose about {lakh(-(gur['pnl_2_stores_by_retention']['80%'] + hyd['pnl_2_stores_by_retention']['80%']))} per 8 weeks.</li>
 <li><b>Delivery may slow down.</b> Night orders already take 12.5 minutes against a 15-minute promise. Stop the trial early if on-time falls below 75% (now {ans['Q5']['rows'][0]['on_time_pct']:.0f}%).</li></ul></div>"""
 
 
@@ -155,7 +155,7 @@ def report():
     for name, rows, fix, drop in [
         ("UTC and IST mixed", f"{d['utc_rows']:,}", "Rows ending in Z (all from legacy_pos) are UTC: add 5 h 30 min. App rows are already IST.", 0),
         ("City spellings", f"{d['city_rows_changed']:,}", f"{d['city_spellings']} spellings mapped to 4 cities (trim, lower-case, explicit list).", 0),
-        ("Duplicate order rows", f"{d['dup_rows']:,}", f"Keep one row per order_id, after fixing time and city. Only {d['dup_exact_rows']:,} were exact copies; {d['dup_utc_ist_pairs']:,} were the same order stamped once in UTC and once in IST.", d["dup_rows"]),
+        ("Duplicate order rows", f"{d['dup_rows']:,}", f"Keep one row per order_id, after fixing time and city. Only {d['dup_exact_rows']:,} were exact copies; {d['dup_utc_ist_pairs']:,} were the same order stamped once in UTC and once in IST, and the other {d['dup_rows'] - d['dup_exact_rows'] - d['dup_utc_ist_pairs']:,} differed only in city spelling.", d["dup_rows"]),
         ("Test orders", f"{d['test_rows']:,}", f"Drop is_test = True ({d['test_raw']:,} raw rows before removing duplicates).", d["test_rows"]),
         ("Cancelled orders", f"{d['cancelled_rows']:,}", "Not delivered, so excluded.", d["cancelled_rows"]),
         ("Refunds as negative rows", f"{d['refund_rows']:,}", f"Take out of the order count and attach to the parent order. All matched. {d['refund_other_band']:,} are stamped 6 hours later on the other side of the day/night line, so the parent's time is used.", d["refund_rows"])]:
@@ -177,14 +177,14 @@ Charge everyone the ₹25 fee, keep Bengaluru and Mumbai, and trial Gurugram and
 <p>Night is 00:00 to 04:00 IST. Questions 2 to 9 and 12 cover delivered orders since launch. The query for each answer is in the appendix.</p>{answers_table()}
 <p><b>Read question 5 with care.</b> Nights are not faster. Night orders are promised in 15 minutes and day orders in 10. The average night order takes 12.5 minutes and the average day order 9.1.</p>
 <p><b>How these were checked.</b> The 12 answers were computed twice, once in SQL and once in separately written pandas code, and every number matched. Automated tests repeat that comparison and check the dashboard against the answers.</p>
-<h2>2. Data quality</h2>
+<h2 class="brk">2. Data quality</h2>
 <p>Rows fall from {d['raw_rows']:,} to {d['clean_orders']:,}. Each dropped row is counted once, at the first step that removes it.</p>
 {table(["Issue", "Rows affected", "Fix", "Rows before", "Rows after"], steps)}
 <p><b>Order matters.</b> Time and city are fixed before removing duplicates. After that, the copies of each order agree on every business field, so it makes no difference which one is kept.</p>
 <p><b>The UTC rows matter most.</b> Read as IST, they would move about {round((d['utc_night_seen_as_day'] + d['utc_day_seen_as_night']) / 1000):,},000 orders since launch across the day/night line and create night orders before nights existed. After the fix there are none before launch, which confirms the conversion.</p>
 <p><b>Also checked, no problem found:</b> orders in a different city from their store, delivered orders without a delivery time, refunds without an order, and users charged the wrong night fee for their group (0 of each).</p>
 <h2>3. Unit economics</h2>
-<p>Margin follows the cost sheet: net revenue is 22% of (GMV − discount) plus the delivery fee, less rider, packaging and night store cost. Store cost is ₹2,300 for each of 16 stores on each of 56 nights ({d['store_nights']} store-nights, ₹20.6 lakh). It is charged even if a store has no orders, though none had zero.</p>
+<p>Margin follows the cost sheet: net revenue is 22% of (GMV − discount) plus the delivery fee, less rider, packaging and night store cost. Store cost is ₹2,300 for each of 16 stores on each of 56 nights ({d['store_nights']} store-nights, ₹20.6 lakh). It would be charged even on a night with no orders, but every store had orders every night.</p>
 {table(["₹ per delivered order, since launch", "Night", "Day"], [[n, f"{band[c]['Night']:,.2f}".replace("-", "−"), f"{band[c]['Day']:,.2f}"] for n, c in comp], "num")}
 <p><b>Night orders are not margin-positive, in any city or hour band.</b> They cover their own rider and packaging with {rs(band.margin_before_store['Night'])} to spare, but the store costs {rs(band.store_cost['Night'])} an order.</p>
 {table(["Margin per order (₹)"] + CITIES + ["All"], [[i] + [f"{v:.2f}".replace("-", "−") for v in row] for i, row in zip(h.index, h.values)], "num")}
@@ -200,16 +200,16 @@ Charge everyone the ₹25 fee, keep Bengaluru and Mumbai, and trial Gurugram and
         ["8-week result, 2 stores, all orders kept"] + ["n/a", "n/a"] + [lakh(bycity[c]["pnl_2_stores"], 2) for c in CITIES[2:]],
         ["Share of orders 2 stores must keep"] + ["n/a", "n/a"] + [f"{bycity[c]['breakeven_retention_2_stores']:.0%}" for c in CITIES[2:]]], "num")}
 {chart_plans()}
-<p>Two stores can handle the volume: at 2 stores each, Gurugram and Hyderabad would run at about {2 * gur['orders_per_store_night']:.0f} orders per store per night, which Bengaluru stores already do. How many customers stay when their nearest store closes is unknown, which is why this is a trial with a stop rule.</p>
+<p>Two stores can handle the volume: at 2 stores each, Gurugram and Hyderabad would run at about {2 * gur['orders_per_store_night']:.0f} to {2 * hyd['orders_per_store_night']:.0f} orders per store per night, and Bengaluru stores already handle 45. How many customers stay when their nearest store closes is unknown, which is why this is a trial with a stop rule: close nights in a city that averages under {need:.0f} orders per store per night.</p>
 <h2>4. Experiment: free delivery against control</h2>
 <p><b>Is the split random? Yes.</b> {ex['n']['free']:,} users got free night delivery and {ex['n']['control']:,} paid ₹25 (group sizes p = {w['srm_p']:.2f}, city mix p = {w['city_mix_p']:.2f}). Before launch the groups ordered the same amount ({w['pre_orders']['free']:.2f} and {w['pre_orders']['control']:.2f} orders per user, p = {w['pre_orders']['p']:.2f}).
 Account age differs by {abs(w['tenure']['diff']):.0f} days (p = {w['tenure']['p']:.3f}), which is tiny on an average of 255. Adjusting for it, city and past orders leaves the effect unchanged (+{r['adjusted_diff']:.4f} against +{no['diff']:.4f}). Every night order carried the right fee for its group.</p>
-{table(["Per assigned user, 8 weeks", "Free", "Control", "Difference", "95% CI", "p"], [effect_row(no, n4), effect_row(cv, pct, pp), effect_row(mb, rs), effect_row(eff['day_orders'], n4), effect_row(eff['net_margin'], rs)], "num")}
+{table(["Per assigned user, 8 weeks", "Free", "Control", "Difference", "95% CI", "p"], [effect_row(no, n4), effect_row(cv, pct, pp), effect_row(mb, rs), effect_row(eff['day_orders'], n4), effect_row(eff['day_margin'], rs), effect_row(eff['net_margin'], rs)], "num")}
 {table(["Among night orders and buyers", "Free", "Control", "Difference", "95% CI", "p"], [effect_row(buy['frequency'], n2), effect_row(buy['aov'], rs), effect_row(buy['margin_before_store'], rs), effect_row(buy['margin_full'], rs)], "num")}
 <ul><li><b>Frequency goes up.</b> Night orders per user rise {no['lift']:.1f}% (95% CI {no['lift_lo']:.1f}% to {no['lift_hi']:.1f}%). A shuffle test that assumes no distribution agrees (p &lt; 0.001).</li>
 <li><b>Conversion and order value do not clearly change.</b> The same people order more often. The data has no app sessions, so conversion here means placing at least one night order.</li>
 <li><b>Margin goes down.</b> The waiver cost {rs(-mb['diff'])} per user, {lakh(ex['waiver_cost_8w'], 2)} in total. I use margin before store cost because stores cost the same whichever group orders. Orders would have to rise {ex['breakeven_lift_pct']:.0f}% to make up for the fee.</li>
-<li><b>Day orders do not rescue it.</b> Counting day margin too, the waiver still loses about {rs(-eff['net_margin']['diff'])} per user. That is less certain: p = {eff['net_margin']['p']:.2f}, or {eff['net_margin']['p_holm']:.2f} after adjusting for looking at six measures.</li></ul>
+<li><b>Day orders do not rescue it.</b> Counting day margin too, the waiver still loses about {rs(-eff['net_margin']['diff'])} per user. That is less certain: p = {eff['net_margin']['p']:.2f}, or {eff['net_margin']['p_holm']:.2f} after adjusting for looking at the six measures in the first table.</li></ul>
 <h3>The effect is mostly novelty</h3>{chart_novelty()}
 <p>Lift in night orders per user by launch week, with 95% intervals. It averaged {nov['first4']['lift']:.0f}% in the first 4 weeks and {nov['last4']['lift']:.0f}% in the last 4. The downward trend is far beyond chance (p &lt; 0.001). In the last 2 weeks it was {nov['last2']['lift']:.1f}% (95% CI {sg(nov['last2']['lift_lo'])} to {sg(nov['last2']['lift_hi'])}), so it may already be gone.</p>
 <h3>Could this result be wrong?</h3>
@@ -227,8 +227,8 @@ Account age differs by {abs(w['tenure']['diff']):.0f} days (p = {w['tenure']['p'
 <p>About {ret[0]:.0f}% of night customers order at night again one week after their first night order, and {ret[-1]:.0f}% seven weeks after. The flat line suggests a steady core. Free delivery raises the rate at first ({rg['free_delivery_weeks_1_3']:.0f}% against {rg['control_weeks_1_3']:.0f}% in weeks 1 to 3) but hardly at all later ({rg['free_delivery_weeks_4_7']:.0f}% against {rg['control_weeks_4_7']:.0f}% in weeks 4 to 7). The {ans['Q8']['rows'][0]['night_repeat_rate_pct']}% repeat rate sounds stronger, but it only asks for two orders in 8 weeks.</p>
 <h3>Night orders over the next 4 weeks</h3>
 {table(["Week starting", *fc["weeks"], "4-week total", "Typical backtest error"], [
-        [n] + [f"{p:,.0f}<br>({l:,.0f} to {u:,.0f})" for p, l, u in zip(x["point"], x["lo"], x["hi"])] + [f"{x['total']:,.0f}", f"{x['backtest_mape_pct'][x['method']]:.1f}%"] for n, x in (("Waiver stays for half", f1), ("Fee for everyone", f2))], "num")}
-<p>Demand is flat, so simple methods win. I compared three (last week, 4-week average, straight line) by forecasting weeks already in the data. Last week's level won with the waiver, and the 4-week average won without it. Both forecasts assume today's 16 stores. Night orders vary little by weekday.</p>
+        [n] + [f"{p:,.0f}<br><span style='white-space:nowrap'>({l:,.0f} to {u:,.0f})</span>" for p, l, u in zip(x["point"], x["lo"], x["hi"])] + [f"{x['total']:,.0f}", f"{x['backtest_mape_pct'][x['method']]:.1f}%"] for n, x in (("Waiver stays for half", f1), ("Fee for everyone", f2))], "num")}
+<p>Demand is flat, so simple methods win. I compared three (last week, 4-week average, straight line) by forecasting weeks already in the data. Last week's level won with the waiver, and the 4-week average won without it. The ranges in brackets are about 95% ranges, based on the errors in that test. Both forecasts assume today's 16 stores. Night orders vary little by weekday.</p>
 <h2 class="brk">Appendix: queries for the 12 answers</h2>
 <p>These run on tables built from the raw files by <a href="{REPO}/blob/main/sql/01_clean.sql">sql/01_clean.sql</a>.</p>
 {"".join(f"<h3>{q}. {html.escape(a['question'])}</h3><pre>{html.escape(a['sql'])}</pre>" for q, a in ans.items())}"""
