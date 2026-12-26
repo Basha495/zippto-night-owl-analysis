@@ -55,6 +55,26 @@ Zippto, a grocery delivery company, began delivering from midnight to 4 AM on 28
 | 11 | Raw rows in UTC | 102,224 |
 | 12 | Night orders per assigned user | Free delivery 0.7467, control 0.6501, lift +14.85% |
 
+## The evidence in two tables
+
+**Free delivery raises orders but does not pay.** 42,000 users were split at random: 21,098 got free night delivery and 20,902 were charged ₹25.
+
+| Free delivery against control | Effect | 95% confidence interval |
+|---|---|---|
+| Night orders per user | +14.9% | 10.1% to 19.8% |
+| The same, last 2 weeks only | +3.7% | −2.2% to 9.9% |
+| Users who placed a night order | +0.35 points | −0.43 to 1.14 points |
+| Night margin per user, before store cost | −₹12.48 | −₹14.16 to −₹10.80 |
+
+**Break-even depends on orders per store.** If everyone paid the ₹25 fee, with 4 night stores in each city:
+
+| City | Orders per store per night | Needed to break even | Margin per order (95% confidence interval) |
+|---|---|---|---|
+| Bengaluru | 42.6 | 37.2 | ₹7.90 (₹4.56 to ₹10.77) |
+| Mumbai | 36.7 | 37.1 | −₹0.74 (−₹4.60 to ₹2.78) |
+| Gurugram | 21.1 | 37.7 | −₹47.92 (−₹56.79 to −₹40.22) |
+| Hyderabad | 21.5 | 36.3 | −₹43.85 (−₹52.42 to −₹36.62) |
+
 ## Also in the data: small night orders earn almost nothing
 
 Among night orders that paid the ₹25 fee, those under ₹300 are 22% of orders but bring only 4% of the margin before store cost. Whether a minimum order value would help has not been tested, so it is an idea for the next experiment, not part of the decision.
