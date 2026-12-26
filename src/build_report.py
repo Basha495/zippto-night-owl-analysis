@@ -111,7 +111,7 @@ The growth team is right that night customers come back. But free delivery does 
 <h2>Decision requested</h2>
 <ol><li><b>End free night delivery now</b> and charge everyone ₹25.</li>
 <li><b>Keep all 4 night stores in Bengaluru and in Mumbai.</b></li>
-<li><b>Cut Gurugram and Hyderabad from 4 night stores to 2 each, as a 4-week trial.</b> Close nights in a city if it averages under {need:.0f} orders per store per night.</li></ol>
+<li><b>Cut Gurugram and Hyderabad from 4 night stores to 2 each, as a 4-week trial.</b> Close nights in either of these two cities if it averages under {need:.0f} orders per store per night.</li></ol>
 {chart_plans()}
 <p class="sub">Result over the same 8 weeks under each plan. Fee plans use the control group's demand, scaled to all users.</p>
 <h2>Evidence</h2>
@@ -200,9 +200,9 @@ Charge everyone the ₹25 fee, keep Bengaluru and Mumbai, and trial Gurugram and
         ["8-week result, 2 stores, all orders kept"] + ["n/a", "n/a"] + [lakh(bycity[c]["pnl_2_stores"], 2) for c in CITIES[2:]],
         ["Share of orders 2 stores must keep"] + ["n/a", "n/a"] + [f"{bycity[c]['breakeven_retention_2_stores']:.0%}" for c in CITIES[2:]]], "num")}
 {chart_plans()}
-<p>Two stores can handle the volume: at 2 stores each, Gurugram and Hyderabad would run at about {2 * gur['orders_per_store_night']:.0f} to {2 * hyd['orders_per_store_night']:.0f} orders per store per night, and Bengaluru stores already handle 45. How many customers stay when their nearest store closes is unknown, which is why this is a trial with a stop rule: close nights in a city that averages under {need:.0f} orders per store per night.</p>
+<p>Two stores can handle the volume: at 2 stores each, Gurugram and Hyderabad would run at about {2 * gur['orders_per_store_night']:.0f} to {2 * hyd['orders_per_store_night']:.0f} orders per store per night, and Bengaluru stores already handle 45. How many customers stay when their nearest store closes is unknown, which is why this is a trial with a stop rule: close nights in either of these two cities if it averages under {need:.0f} orders per store per night.</p>
 <h2>4. Experiment: free delivery against control</h2>
-<p><b>Is the split random? Yes.</b> {ex['n']['free']:,} users got free night delivery and {ex['n']['control']:,} paid ₹25 (group sizes p = {w['srm_p']:.2f}, city mix p = {w['city_mix_p']:.2f}). Before launch the groups ordered the same amount ({w['pre_orders']['free']:.2f} and {w['pre_orders']['control']:.2f} orders per user, p = {w['pre_orders']['p']:.2f}).
+<p><b>Is the split random? Yes.</b> {ex['n']['free']:,} users got free night delivery and {ex['n']['control']:,} were charged ₹25 (group sizes p = {w['srm_p']:.2f}, city mix p = {w['city_mix_p']:.2f}). Before launch the groups ordered the same amount ({w['pre_orders']['free']:.2f} and {w['pre_orders']['control']:.2f} orders per user, p = {w['pre_orders']['p']:.2f}).
 Account age differs by {abs(w['tenure']['diff']):.0f} days (p = {w['tenure']['p']:.3f}), which is tiny on an average of 255. Adjusting for it, city and past orders leaves the effect unchanged (+{r['adjusted_diff']:.4f} against +{no['diff']:.4f}). Every night order carried the right fee for its group.</p>
 {table(["Per assigned user, 8 weeks", "Free", "Control", "Difference", "95% CI", "p"], [effect_row(no, n4), effect_row(cv, pct, pp), effect_row(mb, rs), effect_row(eff['day_orders'], n4), effect_row(eff['day_margin'], rs), effect_row(eff['net_margin'], rs)], "num")}
 {table(["Among night orders and buyers", "Free", "Control", "Difference", "95% CI", "p"], [effect_row(buy['frequency'], n2), effect_row(buy['aov'], rs), effect_row(buy['margin_before_store'], rs), effect_row(buy['margin_full'], rs)], "num")}
@@ -224,7 +224,7 @@ Account age differs by {abs(w['tenure']['diff']):.0f} days (p = {w['tenure']['p'
 <h3>Do night users order more during the day too? No.</h3>
 <p>The {nb['n']:,} night customers placed {nb['pre']:.2f} day orders each in the 8 weeks before launch and {nb['post']:.2f} in the 8 weeks after. Everyone else went from {hb['others']['pre']:.2f} to {hb['others']['post']:.2f}. The experiment gives the fairer test, and it also finds no clear effect (+{did['diff']:.3f} day orders per user, 95% CI {n2(did['lo'])} to {n2(did['hi'])}). Nights did not take orders from the day either.</p>
 <h3>Is there a habit?</h3>
-<p>About {ret[0]:.0f}% of night customers order at night again one week after their first night order, and {ret[-1]:.0f}% seven weeks after. The flat line suggests a steady core. Free delivery raises the rate at first ({rg['free_delivery_weeks_1_3']:.0f}% against {rg['control_weeks_1_3']:.0f}% in weeks 1 to 3) but hardly at all later ({rg['free_delivery_weeks_4_7']:.0f}% against {rg['control_weeks_4_7']:.0f}% in weeks 4 to 7). The {ans['Q8']['rows'][0]['night_repeat_rate_pct']}% repeat rate sounds stronger, but it only asks for two orders in 8 weeks.</p>
+<p>About {ret[0]:.0f}% of night customers order at night again one week after their first night order, and {ret[-1]:.0f}% seven weeks after. The rate barely moves, which suggests a steady core. Free delivery raises the rate at first ({rg['free_delivery_weeks_1_3']:.0f}% against {rg['control_weeks_1_3']:.0f}% in weeks 1 to 3) but hardly at all later ({rg['free_delivery_weeks_4_7']:.0f}% against {rg['control_weeks_4_7']:.0f}% in weeks 4 to 7). The {ans['Q8']['rows'][0]['night_repeat_rate_pct']}% repeat rate sounds stronger, but it only asks for two orders in 8 weeks.</p>
 <h3>Night orders over the next 4 weeks</h3>
 {table(["Week starting", *fc["weeks"], "4-week total", "Typical backtest error"], [
         [n] + [f"{p:,.0f}<br><span style='white-space:nowrap'>({l:,.0f} to {u:,.0f})</span>" for p, l, u in zip(x["point"], x["lo"], x["hi"])] + [f"{x['total']:,.0f}", f"{x['backtest_mape_pct'][x['method']]:.1f}%"] for n, x in (("Waiver stays for half", f1), ("Fee for everyone", f2))], "num")}

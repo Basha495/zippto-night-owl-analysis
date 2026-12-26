@@ -103,6 +103,9 @@ def parse(question: str) -> dict:
         order = f"{metric} {'DESC' if metric in ('minutes', 'refund_rate') and 'worst' in q else 'ASC'}"
     elif dims and re.search(r"\b(best|highest|most|top|biggest|rank|ranked|which)\b", q):
         order = f"{metric} {'ASC' if metric in ('minutes', 'refund_rate') and 'best' in q else 'DESC'}"
+    # "Highest loss" means the lowest margin, and "most late deliveries" the lowest on-time %
+    if order and re.search(r"\b(loss|losses|late)\b", q) and not re.search(r"\b(worst|best|most negative)\b", q):
+        order = order.replace("DESC", "ASC") if order.endswith("DESC") else order.replace("ASC", "DESC")
     return {"metric": metric, "dims": dims, "where": " AND ".join(where) or "TRUE", "order": order, "notes": notes, "ignored": ignored}
 
 

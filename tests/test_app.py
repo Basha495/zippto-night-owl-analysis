@@ -66,6 +66,23 @@ def test_ask_gives_the_right_number(con, question, metric, expected):
     assert float(r["table"][metric][0]) == pytest.approx(expected, abs=0.006)
 
 
+@pytest.mark.parametrize("question, city", [
+    ("Which city has the highest night loss?", "Hyderabad"),
+    ("Which city has the biggest loss per night order?", "Hyderabad"),
+    ("Rank cities by night loss", "Hyderabad"),
+    ("Which city has the lowest night loss?", "Bengaluru"),
+    ("Which city has the best night margin?", "Bengaluru"),
+    ("Which city has the worst night margin?", "Hyderabad"),
+])
+def test_ask_puts_the_biggest_loss_first(con, question, city):
+    assert ask.answer(con, question)["table"]["city"][0] == city
+
+
+def test_ask_puts_the_most_late_deliveries_first(con):
+    on_time = ask.answer(con, "Which city has the most late deliveries at night?")["table"]["on_time"]
+    assert on_time[0] == on_time.min()
+
+
 @pytest.mark.parametrize("question", ["orders in Delhi", "why do nights lose money", "hello", "margin for electronics", "'; DROP TABLE orders; --"])
 def test_ask_refuses_instead_of_guessing(con, question):
     assert "error" in ask.answer(con, question)

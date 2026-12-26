@@ -2,7 +2,9 @@
 
 India AI Open, Round 2, Data Analyst.
 
-**Both, but the habit does not need free delivery.** Nights lost ₹6.3 lakh in 8 weeks (−₹21.52 an order, against +₹97.17 by day). Customers do come back at night. Free delivery raised night orders by 15%, but it needed 66% to pay for itself, and the lift had faded to zero by week 8.
+Zippto, a grocery delivery company, began delivering from midnight to 4 AM on 28 September 2026. This project uses 16 weeks of orders (340,249 raw rows) to decide whether to keep nights, and whether free night delivery is worth its cost.
+
+**Both, but the habit does not need free delivery.** Nights lost ₹6.3 lakh in 8 weeks (−₹21.52 an order, against +₹97.17 by day). Customers do come back at night. Free delivery raised night orders by 15%, but it needed 66% to pay for itself, and the lift had faded to about zero by week 8.
 
 **Decision:** charge everyone the ₹25 fee, keep Bengaluru and Mumbai, and trial Gurugram and Hyderabad on 2 night stores each instead of 4.
 
@@ -14,6 +16,27 @@ India AI Open, Round 2, Data Analyst.
 | [Live dashboard](https://basha495-zippto-night-owl-analysis-dashboard-hayvra.streamlit.app) | Filter by city, hour band, week and experiment group, drill down to single orders, and ask the data |
 
 ![Dashboard overview](report/dashboard.jpg)
+
+## Five days of work
+
+| Day | What was done | Commits |
+|---|---|---|
+| **1** (22 Dec) | Audited the raw data, fixed time zones, city names and duplicates, and answered the 12 questions | [1594885], [0d703d4] |
+| **2** (23 Dec) | Built margin per order by hour band and city, and the orders each store needs to break even | [4568566], [710b5ff] |
+| **3** (24 Dec) | Analysed the experiment: random split, lift, fading effect, 4-week forecast. Then rebuilt the whole analysis in SQL and corrected an earlier result: Mumbai breaks even, it is not profitable | [f649ce4], [7d03b5d] |
+| **4** (25 Dec) | Put the dashboard online, redesigned it, fixed the order of the weekly charts and made it work on phones | [2ade561], [7449519] |
+| **5** (26 Dec) | Proofread the memo and report, fixed "ask the data" for questions about the highest loss, and built the final PDFs | [13084b1], [all commits] |
+
+[1594885]: https://github.com/Basha495/zippto-night-owl-analysis/commit/1594885
+[0d703d4]: https://github.com/Basha495/zippto-night-owl-analysis/commit/0d703d4
+[4568566]: https://github.com/Basha495/zippto-night-owl-analysis/commit/4568566
+[710b5ff]: https://github.com/Basha495/zippto-night-owl-analysis/commit/710b5ff
+[f649ce4]: https://github.com/Basha495/zippto-night-owl-analysis/commit/f649ce4
+[7d03b5d]: https://github.com/Basha495/zippto-night-owl-analysis/commit/7d03b5d
+[2ade561]: https://github.com/Basha495/zippto-night-owl-analysis/commit/2ade561
+[7449519]: https://github.com/Basha495/zippto-night-owl-analysis/commit/7449519
+[13084b1]: https://github.com/Basha495/zippto-night-owl-analysis/commit/13084b1
+[all commits]: https://github.com/Basha495/zippto-night-owl-analysis/commits/main
 
 ## The 12 answers
 
@@ -58,8 +81,10 @@ The dashboard alone needs only `requirements.txt` and no download.
 | [src/](src) | Pipeline, experiment, economics and report scripts |
 | [dashboard.py](dashboard.py), [metrics.py](metrics.py), [ask.py](ask.py) | Streamlit app, shared metric definitions, "ask the data" |
 | [theme.css](theme.css), [static/](static) | Look of the app (adapted from the "Glassy Dashboard" design by @automateflows on 21st.dev), its font and background photo |
+| [data/](data) | The brief's questions, cost sheet and store list. The large order files are downloaded, not stored here |
 | [outputs/](outputs) | Result tables the report and app read |
 | [app_data/](app_data) | Clean orders for the app, with customer and order IDs replaced by running numbers |
+| [report/](report) | The two PDFs and the dashboard picture |
 | [tests/](tests) | Recomputes all 12 answers in pandas from the raw files, and checks the app against them |
 
 ## Three choices worth knowing
